@@ -3,7 +3,7 @@
 Questions I asked while learning deep learning, with the answers. Each one has a diagram, and most are backed by an
 experiment I ran (code in this repo). Grouped by topic, newest at the bottom of each topic.
 
-**Topics:** [Resources](#resources) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent)
+**Topics:** [Resources](#resources) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation)
 
 > Efficient / edge AI questions (pruning, accelerators, MACs, roofline, sensors) are in the sister repo
 > **[efficient-ml-learning](https://github.com/gp-singh-3724/efficient-ml-learning/blob/main/FAQ.md)**.
@@ -244,3 +244,71 @@ risk $\hat R$). Learning means the cost on *all possible* data (true risk $R$) i
 apart: with **random labels** the training cost went to ~0 while test accuracy stayed at 10.6% (minimisation *without*
 learning), and when overfitting, the training cost fell while the test cost rose. Cost minimisation is the *mechanism*;
 learning is confirmed only on data the model never saw.
+
+---
+
+## Backpropagation
+
+*Questions after 3Blue1Brown Chapter 3. Full answers with derivations and experiment code: [study guide](01-3blue1brown-neural-networks/README.md#discussion-my-questions-after-chapter-3).*
+
+### Q: Does the cost value tell how sensitive it is to each weight and bias? What is the significance of the cost function?
+*Asked 13 Dec 2026*
+
+![cost vs gradient](01-3blue1brown-neural-networks/figures/q3a_cost_vs_gradient.png)
+
+No. The **cost value** (one number) says *how wrong* the network is. The **gradient** (13,002 numbers) says *how
+sensitive* the cost is to each knob. The same cost can have a steep or a flat slope. Measured: nudging the most
+sensitive weight by 0.05 changed the cost by +0.000125 (gradient predicted +0.000123); a weight from an always-black pixel
+changed it by 0. The cost function matters because it **defines the goal**, must be **smooth** (accuracy has zero
+gradient almost everywhere), and its **shape decides how hard each mistake pushes**. Cross-entropy pushes hard on
+confidently wrong outputs, where squared error barely pushes. On this small network the difference was small (94.48% vs 94.15%).
+
+### Q: Is backpropagation just an iterative cost-minimisation loop?
+*Asked 13 Dec 2026*
+
+```mermaid
+flowchart LR
+    A["mini-batch"] --> F["forward pass"]
+    F --> B["BACKPROP<br/>computes the gradient"]
+    B --> U["GRADIENT DESCENT<br/>w ← w − η∇C"]
+    U --> A
+```
+
+No. **Backprop computes the gradient; gradient descent is the loop.** Backprop is one backward pass of the chain rule,
+run inside every step. Its value is speed. Measured on 1,000 images: backprop 0.70 ms vs nudging each of the 13,002 knobs
+15.3 s (**21,886× faster**, same numbers to $6\times10^{-10}$), i.e. 1.3 s per epoch instead of 8 hours.
+
+### Q: We have three levers, b, W and a. How does each act? Is there a set relationship?
+*Asked 13 Dec 2026*
+
+![levers](01-3blue1brown-neural-networks/figures/q3c_levers.png)
+
+Yes, an exact one. With $\delta_j = \partial C/\partial z_j$: $\;\partial C/\partial b_j = \delta_j$,
+$\;\partial C/\partial w_{jk} = a_k\,\delta_j$, $\;\partial C/\partial a_k = \sum_j w_{jk}\delta_j$. **Weight gradient =
+input activation × bias gradient** (verified: difference exactly 0 over 12,544 weights). The bias always acts; a weight
+acts only as much as its input is active (weights from dark pixels never change: "fire together, wire together"). The
+activation is not a knob: its request is passed *back* to the previous layer's weights and biases, which is what
+"back-propagation" means.
+
+### Q: Is a weight how strongly the previous neuron relates to this one? Is a bias a threshold to cross?
+*Asked 13 Dec 2026*
+
+![weight and bias](01-3blue1brown-neural-networks/figures/q3d_weight_bias_meaning.png)
+
+Yes to both, with a caveat. **Weight** = signed strength of the connection (positive excites, negative inhibits).
+Measured: weights vs actual co-variation of the two neurons, r = 0.87, related but not identical, because a weight is the
+influence *given all the other inputs*. **Bias** = minus the threshold: the neuron fires when $\sum w a > -b$. For one
+layer-2 neuron ($b = +0.63$) that happened for 39.6% of test images. Positive bias = easy to switch on; negative bias =
+needs strong evidence.
+
+### Q: What is a mini-batch and why does it matter? Is it just parallelism? What is SGD?
+*Asked 13 Dec 2026*
+
+![mini-batch](01-3blue1brown-neural-networks/figures/q3e_minibatch.png)
+
+**SGD** = gradient descent where each step uses a **random** subset of the data (a **mini-batch**, e.g. 32 images)
+instead of all 60,000. The mini-batch gradient is correct on average, with noise shrinking like $1/\sqrt{B}$ (measured:
+4× bigger batch → half the error). Same compute, 3 epochs: batch 32 → **94.2%** (5,625 steps), batch 1 → 92.2% (slow,
+56 µs per image vs 3 µs), batch 1,000 → 77.5% (180 steps), full batch → 11.6% (3 steps). It is not only parallelism:
+(1) many cheap steps beat a few exact ones, (2) the hardware processes a batch in parallel, (3) the noise helps escape
+saddles and find flatter minima, (4) a batch fits in memory.

@@ -592,12 +592,206 @@ So 3Blue1Brown's "learning = minimising a cost function" is the right **mechanis
 needs good data, a model with the right built-in assumptions (for example, convolutions for images), and regularisation,
 checked on data the model never saw.
 
+## Discussion: my questions after Chapter 3
+
+All experiments: [`code/ch3_questions.py`](code/ch3_questions.py) (pure NumPy, ~30 s). Numbers are measured.
+
+Notation for one layer: $z_j = \sum_k w_{jk}\,a_k + b_j$, $\;a_j = \sigma(z_j)$, and $\delta_j = \partial C / \partial z_j$
+("how much the cost wants $z_j$ to change").
+
+### Q1. Does the cost value tell how sensitive it is to each weight and bias? What is the significance of the cost function?
+
+**No. The cost *value* says how wrong the network is. The *gradient* says how sensitive the cost is to each knob.** They are
+different things:
+
+| | What it is | Size |
+|---|---|---|
+| cost $C$ | how badly the network does, averaged over the images | **1 number** (0.1074 after one epoch) |
+| gradient $\nabla C$ | for each knob, how much $C$ changes per unit nudge | **13,002 numbers**, one per weight and bias |
+
+The same cost value can come with a steep or a flat slope (left panel). At a minimum, the cost can be anything while every
+slope is 0:
+
+![cost vs gradient](figures/q3a_cost_vs_gradient.png)
+
+The gradient really is the sensitivity. Nudging a weight by 0.05 changes the cost by (gradient × 0.05):
+
+| Weight nudged by +0.05 | Predicted $\Delta C = \frac{\partial C}{\partial w}\cdot 0.05$ | Measured $\Delta C$ |
+|---|---|---|
+| the most sensitive weight | +0.000123 | +0.000125 |
+| a weight from a pixel that is black in all 1,000 images | 0 | 0 |
+
+**Why the cost function matters:**
+1. **It defines the goal.** The network becomes good at whatever the cost rewards, and at nothing else.
+2. **It must be smooth (differentiable).** Accuracy is what we care about, but it is a step function: a tiny nudge almost
+   never changes a prediction, so its gradient is 0 almost everywhere and tells the knobs nothing. The cost is a smooth
+   stand-in for accuracy.
+3. **Its shape decides how hard each mistake pushes** (middle panel). When the right output is 1 but the network says
+   0.001 (confidently wrong), the video's squared error gives a push of only $2(a-y)\sigma'(z) \approx 0.002$, because
+   $\sigma'$ is nearly 0 there. **Cross-entropy**, $C = -[y\ln a + (1-y)\ln(1-a)]$, cancels the $\sigma'$ and gives
+   $\delta = a - y \approx -1$, a strong push. That is why classifiers today use cross-entropy (with softmax).
+   *Honest result:* on this small network it made little difference (3 epochs: 94.15% squared error vs 94.48%
+   cross-entropy). The advantage shows up mainly when many outputs are saturated and confidently wrong.
+4. **On held-out data, the cost measures learning** (Chapter 2, Q3).
+
+---
+
+### Q2. Is backpropagation just an iterative cost-minimisation loop?
+
+**No. Backpropagation is the *gradient calculator*. The *loop* is gradient descent.** Backprop runs once inside every step
+of the loop:
+
+```mermaid
+flowchart LR
+    A["take a mini-batch"] --> F["FORWARD pass<br/>compute activations, cost"]
+    F --> B["BACKPROPAGATION<br/>one backward pass:<br/>all 13,002 partial derivatives"]
+    B --> U["GRADIENT DESCENT step<br/>w ← w − η·∇C"]
+    U --> A
+```
+
+Backprop is not iterative and does not minimise anything: it is a single pass from the last layer to the first, applying
+the chain rule. Each layer's $\delta$ is computed from the next layer's $\delta$, reusing it instead of recomputing:
+
+$$
+\delta^{(l)} = \left(W^{(l+1)}\right)^{\!\top}\delta^{(l+1)}\odot\sigma'\!\left(z^{(l)}\right)
+$$
+
+**Why it matters: speed.** The obvious alternative is to nudge each knob separately and measure the cost (Chapter 2's
+numerical gradient). Measured on 1,000 images:
+
+| Method | Time for one gradient | Per epoch (1,875 steps) |
+|---|---|---|
+| forward pass only (for scale) | 0.48 ms | |
+| **backprop** (forward + backward) | **0.70 ms** | 1.3 s |
+| nudging each of the 13,002 knobs | 15.3 s | **8.0 hours** |
+
+Backprop was **21,886× faster** and gave the same numbers (relative difference $6\times10^{-10}$). Backprop's cost is
+about 1–3 forward passes *no matter how many parameters there are*. Nudging costs one forward pass *per parameter*. For
+GPT-scale models (billions of parameters), backprop is the only reason training is possible at all.
+
+---
+
+### Q3. We have three levers: b, W and a (really only b and W). How does each act? Is there a set relationship?
+
+Yes, an exact one. For neuron $j$, the chain rule gives all three levers from the same $\delta_j$:
+
+$$
+\boxed{\frac{\partial C}{\partial b_j} = \delta_j}
+\qquad
+\boxed{\frac{\partial C}{\partial w_{jk}} = a_k\,\delta_j}
+\qquad
+\boxed{\frac{\partial C}{\partial a_k} = \sum_j w_{jk}\,\delta_j}
+$$
+
+| Lever | Effect on $z_j$ | What it means |
+|---|---|---|
+| **bias** $b_j$ | $\partial z_j/\partial b_j = 1$ | always works, by the same amount, whatever the input |
+| **weight** $w_{jk}$ | $\partial z_j/\partial w_{jk} = a_k$ | works **in proportion to how active the input neuron is**. A weight from a dark pixel ($a_k = 0$) gets *no* change: "neurons that fire together wire together" |
+| **activation** $a_k$ | $\partial z_j/\partial a_k = w_{jk}$ | not a knob: the request is passed *backwards* and carried out by layer $k$'s own weights and bias. This is the "back" in backpropagation |
+
+So the **set relationship** is: *weight gradient = input activation × bias gradient*, exactly. A bias is just a weight
+from an imaginary neuron that is always on ($a = 1$). Verified on one image, over all 12,544 first-layer weights, the
+largest difference was exactly 0:
+
+![levers](figures/q3c_levers.png)
+
+The gradient for a neuron's 784 weights is a picture of the digit itself: only the lit pixels (21% here) get any change.
+
+There is **no fixed relationship between the *values*** of $b$ and $W$; both are learned. They do work as a pair, though:
+the neuron switches at $w\cdot a = -b$, so the bias sets the threshold *on the scale set by the weights*. Multiply both by
+10 and the threshold stays the same, but the switch becomes sharper.
+
+---
+
+### Q4. Is a weight how strongly the previous neuron relates to this one? Is a bias a threshold to cross?
+
+**Both are good mental models, with a caveat on weights.**
+
+**Weight = the signed strength of the connection.** Positive weights *excite* (k active → push j up). Negative weights
+*inhibit*. A large $|w|$ is a strong influence. Measured on the trained network, the layer-1 → layer-2 weights against how
+the two neurons actually co-vary on test images:
+
+![weight and bias meaning](figures/q3d_weight_bias_meaning.png)
+
+Correlation **r = 0.87**: strongly related, but **not identical**. A weight is a neuron's influence *given all the other
+inputs*, not a standalone "relatedness" score. Two inputs that carry the same information can split the work in many
+ways, and a weight can be large while the input is rarely active. (This is also why weight size alone is an imperfect
+guide to what can be pruned; see [pruning §5](https://github.com/gp-singh-3724/efficient-ml-learning/blob/main/01-pruning/README.md#5-criteria-which-weights-to-prune).)
+
+**Bias = (minus) the threshold.** The neuron is "on" ($a > 0.5$) when
+
+$$
+\sum_k w_{jk}\,a_k + b_j > 0 \iff \sum_k w_{jk}\,a_k > -b_j
+$$
+
+For layer-2 neuron 14, $b = +0.63$, so it switches on when the weighted sum exceeds $-0.63$. That happened for 39.6% of
+test images. The histogram (right) is bimodal: this neuron has learned to sort images into two groups, with the
+threshold between them. A **positive bias** means "easy to switch on"; a **negative bias** means "needs strong evidence".
+This mirrors a real neuron, which fires only when its membrane potential crosses a threshold (about −55 mV), although a
+real neuron's threshold is not learned the same way.
+
+---
+
+### Q5. What is a mini-batch, and why does it matter? Is it just for parallelism? What is stochastic gradient descent?
+
+**Definitions:**
+- **Full-batch gradient descent:** each step uses the gradient averaged over *all* 60,000 images. Exact, but one step
+  costs a full pass over the data.
+- **Stochastic gradient descent (SGD):** each step uses a **random** sample ("stochastic" = random). Originally one
+  image per step; today "SGD" usually means mini-batch SGD.
+- **Mini-batch:** the random sample used for one step, typically 32–512 images.
+- **Iteration / step:** one update. **Epoch:** one pass over all training images (60,000 / 32 = 1,875 steps).
+
+The mini-batch gradient is an **unbiased** estimate of the true gradient (correct on average). Its noise shrinks like
+$1/\sqrt{B}$:
+
+$$
+\mathbb{E}[g_B] = \nabla C, \qquad \text{noise} \propto \frac{\sigma}{\sqrt{B}}
+$$
+
+![mini-batch](figures/q3e_minibatch.png)
+
+| Batch size $B$ | 1 | 16 | 64 | 256 | 1024 | 4096 |
+|---|---|---|---|---|---|---|
+| direction similarity to the true gradient (cosine) | 0.04 | 0.12 | 0.27 | 0.46 | 0.73 | 0.92 |
+| relative error | 25.5 | 7.8 | 3.9 | 1.9 | 0.96 | 0.45 |
+
+From 16 on, every 4× bigger batch halves the error, exactly $1/\sqrt{B}$. To halve the noise you pay 4× the compute.
+
+**Same compute budget (3 epochs = 180,000 images processed):**
+
+| Batch | Steps | Time (CPU) | Time per image | Test accuracy |
+|---|---|---|---|---|
+| 1 | 180,000 | 10.1 s | 56 µs | 92.2% |
+| **32** | **5,625** | **0.5 s** | **3.0 µs** | **94.2%** |
+| 1,000 | 180 | 0.3 s | 1.6 µs | 77.5% |
+| 60,000 (full batch) | 3 | 0.5 s | 2.6 µs | 11.6% |
+
+Raising the learning rate did not rescue the big batches: $B = 1{,}000$ with $\eta = 10$ reached 41.4%; with
+$\eta = 30$ (and full batch with $\eta = 30$ or $100$) it diverged to ~10%.
+
+**So it is not just parallelism. Mini-batches matter for four reasons:**
+1. **More updates for the same compute.** Learning comes from *steps*. A noisy direction that is roughly right, taken
+   1,875 times per epoch, beats an exact direction taken once.
+2. **Parallel hardware.** Processing 32 images costs barely more than processing 1, because the matrix maths runs in
+   parallel (on a GPU even more so). Measured: 56 µs per image at $B = 1$ vs 3 µs at $B = 32$. Very small batches waste
+   the hardware.
+3. **Noise helps.** It shakes the network out of saddles (Chapter 2: 149 → 55 steps) and tends to favour wide, flat
+   minima, which generalise better.
+4. **Memory.** The whole dataset (and its activations) rarely fits in memory. A mini-batch always does.
+
+The sweet spot (32–512 for most problems) balances these. Very large batches *can* work with extra care: Goyal et al.
+(2017) trained ImageNet with batch 8,192 in one hour by scaling the learning rate with the batch size and warming it up.
+That is how big models are trained across many GPUs.
+
+*This is the "drunk man stumbling quickly downhill instead of a careful hiker" from the video, measured.*
+
 ---
 
 ## My notes (written after we discuss each chapter)
 - Chapter 1: discussed (8 questions, see the section above)
 - Chapter 2: discussed (3 questions, see the section above)
-- Chapter 3: *pending*
+- Chapter 3: discussed (5 questions, see the section above)
 - Chapter 4: *pending*
 
 **Next in the series** (same playlist): Chapters 5–7 on transformers and attention, the maths behind LLMs.
