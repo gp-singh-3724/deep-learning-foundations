@@ -312,3 +312,42 @@ instead of all 60,000. The mini-batch gradient is correct on average, with noise
 56 µs per image vs 3 µs), batch 1,000 → 77.5% (180 steps), full batch → 11.6% (3 steps). It is not only parallelism:
 (1) many cheap steps beat a few exact ones, (2) the hardware processes a batch in parallel, (3) the noise helps escape
 saddles and find flatter minima, (4) a batch fits in memory.
+
+### Q: Explain the chain rule and how it works for our network. What are all the partial derivatives? Show the whole thing as code.
+*Asked 13 Dec 2026 (after Chapter 4). Full derivation, tables and code: [study guide](01-3blue1brown-neural-networks/README.md#discussion-my-questions-after-chapter-4).*
+
+![chain rule](01-3blue1brown-neural-networks/figures/q4a_chain_rule_graph.png)
+
+**Chain rule:** rates multiply, $\frac{dC}{dw} = \frac{dC}{da}\frac{da}{dz}\frac{dz}{dw}$. In our network there are only
+five kinds of local derivative: $\partial C_0/\partial a^{(3)} = 2(a - y)$, $\;\partial a/\partial z = \sigma'(z) = a(1-a)$,
+$\;\partial z/\partial w_{jk} = a_k$, $\;\partial z/\partial b = 1$, $\;\partial z/\partial a_k = w_{jk}$. Chaining them
+gives $\delta^{(3)} = 2(a^{(3)} - y)\odot\sigma'(z^{(3)})$, $\;\delta^{(l)} = W^{(l+1)\top}\delta^{(l+1)}\odot\sigma'(z^{(l)})$,
+$\;\partial C/\partial W^{(l)} = \delta^{(l)}a^{(l-1)\top}$, $\;\partial C/\partial b^{(l)} = \delta^{(l)}$. The sum in
+$W^\top\delta$ adds up every path from a neuron to the cost. On the video's 3-neuron chain, $\partial C/\partial w_1$ is
+a product of 7 local derivatives (+0.0217), matching finite differences to $3.6\times10^{-11}$. Code:
+[`ch4_backprop_explained.py`](01-3blue1brown-neural-networks/code/ch4_backprop_explained.py).
+
+### Q: How does backprop really work and why does it matter? Code for backprop and gradient descent.
+*Asked 13 Dec 2026*
+
+![backprop flow](01-3blue1brown-neural-networks/figures/q4b_backprop_flow.png)
+
+(1) Forward pass, storing every $z$ and $a$. (2) Output error $\delta^{(3)}$. (3) Walk backwards: each layer's
+$\delta$ gives that layer's gradients ($\delta a^\top$ and $\delta$) and is passed back through $W^\top$. Each $\delta$
+is computed once and reused by every weight, so the whole gradient costs about as much as a forward pass (reverse-mode
+autodiff). Gradient descent is the loop around it: `dW, db = backward(...)` then `W -= lr * dW`. Measured: our NumPy
+backprop matched PyTorch's `loss.backward()` to $5.6\times10^{-17}$; 3 epochs reached 93.93%. **Significance:** it is
+what makes training possible (21,886× faster than nudging each knob, here), every framework runs it, and it works for
+any differentiable layer. Its price is **memory**, since every activation must be stored for the backward pass: the main
+obstacle to training on microcontrollers.
+
+### Q: Show backprop and gradient descent visually.
+*Asked 13 Dec 2026*
+
+Backprop (forward → cost → errors flowing backwards → update) on a real test image the network gets wrong:
+
+![backprop animation](01-3blue1brown-neural-networks/figures/backprop.gif)
+
+Gradient descent: each step on a 2-knob landscape, and the real 13,002-knob network's cost and answer over 5,625 steps:
+
+![gradient descent animation](01-3blue1brown-neural-networks/figures/gradient_descent.gif)

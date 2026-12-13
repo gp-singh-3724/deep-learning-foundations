@@ -11,7 +11,7 @@ mathematics of backpropagation. For every topic I watch, write the maths, **run 
 
 | # | Topic | Status |
 |---|-------|--------|
-| 01 | [3Blue1Brown, "Neural networks"](01-3blue1brown-neural-networks/): study guide, from-scratch NumPy network, experiments | Ch 1–3 discussed, Ch 4 next |
+| 01 | [3Blue1Brown, "Neural networks"](01-3blue1brown-neural-networks/): study guide, from-scratch NumPy network, experiments | Ch 1–4 discussed ✓ |
 | 02 | Karpathy, "Neural Networks: Zero to Hero" (build an autograd engine, up to GPT) | planned |
 | 03 | The maths: Prince *Understanding Deep Learning* · Strang 18.065 · *Mathematics for ML* | planned |
 | 04 | Stanford CS231n: CNNs in depth | planned |

@@ -786,12 +786,198 @@ That is how big models are trained across many GPUs.
 
 *This is the "drunk man stumbling quickly downhill instead of a careful hiker" from the video, measured.*
 
+## Discussion: my questions after Chapter 4
+
+All code: [`code/ch4_backprop_explained.py`](code/ch4_backprop_explained.py) (~10 s). It prints every number below and
+checks itself against finite differences and against PyTorch.
+
+> **Practice note:** P03 asks you to write `backward()` yourself. Try it before reading the code in Q2; this is the
+> reference to check against afterwards.
+
+### Q1. The chain rule, and every partial derivative in our network
+
+**The chain rule in one line.** If $C$ depends on $a$, $a$ on $z$, and $z$ on $w$, a small nudge to $w$ ripples through:
+
+$$
+\frac{dC}{dw} = \frac{dC}{da}\cdot\frac{da}{dz}\cdot\frac{dz}{dw}
+$$
+
+*Intuition:* rates multiply, like gears. If $z$ moves 0.5 units per unit of $w$, $a$ moves 0.24 per unit of $z$, and $C$
+moves −0.83 per unit of $a$, then $C$ moves $0.5 \times 0.24 \times (-0.83)$ per unit of $w$.
+
+**Step 1: the video's chain of single neurons.** Three layers, one neuron each, input $a_0 = 1$, target $y = 1$:
+
+![chain rule graph](figures/q4a_chain_rule_graph.png)
+
+| Forward | Value | Backward | Local derivative | $\partial C/\partial(\cdot)$ |
+|---|---|---|---|---|
+| $z_1 = w_1 a_0 + b_1$ | 0.300 | $\partial C/\partial a_3 = 2(a_3 - y)$ | | −0.8305 |
+| $a_1 = \sigma(z_1)$ | 0.574 | $\delta_3 = \partial C/\partial a_3 \cdot \sigma'(z_3)$ | $\sigma'(z_3) = 0.243$ | −0.2017 |
+| $z_2 = w_2 a_1 + b_2$ | −0.289 | $\partial C/\partial w_3 = \delta_3 \cdot a_2$ | $\partial z_3/\partial w_3 = a_2$ | −0.0863 |
+| $a_2 = \sigma(z_2)$ | 0.428 | $\partial C/\partial a_2 = \delta_3 \cdot w_3$ | $\partial z_3/\partial a_2 = w_3$ | −0.3025 |
+| $z_3 = w_3 a_2 + b_3$ | 0.342 | $\delta_2 = \partial C/\partial a_2 \cdot \sigma'(z_2)$ | $\sigma'(z_2) = 0.245$ | −0.0741 |
+| $a_3 = \sigma(z_3)$ | 0.585 | $\partial C/\partial a_1 = \delta_2 \cdot w_2$ | $w_2 = -1.2$ | +0.0889 |
+| $C = (a_3 - y)^2$ | 0.1724 | $\partial C/\partial w_1 = \delta_1 \cdot a_0$ | | **+0.0217** |
+
+Written out in full, the first weight's derivative is a product of **7 local derivatives**, one per edge of the chain:
+
+$$
+\frac{\partial C}{\partial w_1}
+= \underbrace{a_0}_{\partial z_1/\partial w_1}\cdot
+\underbrace{\sigma'(z_1)}_{\partial a_1/\partial z_1}\cdot
+\underbrace{w_2}_{\partial z_2/\partial a_1}\cdot
+\underbrace{\sigma'(z_2)}_{\partial a_2/\partial z_2}\cdot
+\underbrace{w_3}_{\partial z_3/\partial a_2}\cdot
+\underbrace{\sigma'(z_3)}_{\partial a_3/\partial z_3}\cdot
+\underbrace{2(a_3 - y)}_{\partial C/\partial a_3} = +0.0217
+$$
+
+Nudging each knob by $\pm10^{-6}$ agreed with every chain-rule value to $3.6\times10^{-11}$. Notice also that each
+$\sigma' \le 0.25$ shrinks the signal: $|\partial C/\partial w_3| = 0.086$, but $|\partial C/\partial w_1| = 0.022$. Over
+many layers this becomes the *vanishing gradient*.
+
+**Step 2: every partial derivative for our 784-16-16-10 network.** For layer $l$ (1, 2, 3), neuron $j$, input $k$:
+
+$$
+z^{(l)}_j = \sum_k w^{(l)}_{jk}\,a^{(l-1)}_k + b^{(l)}_j,\qquad a^{(l)}_j = \sigma\!\left(z^{(l)}_j\right),\qquad
+C_0 = \sum_{j=0}^{9}\left(a^{(3)}_j - y_j\right)^2
+$$
+
+| Partial derivative | Value | Where it comes from |
+|---|---|---|
+| $\partial C_0/\partial a^{(3)}_j$ | $2(a^{(3)}_j - y_j)$ | derivative of a square |
+| $\partial a^{(l)}_j/\partial z^{(l)}_j$ | $\sigma'(z^{(l)}_j) = a^{(l)}_j(1 - a^{(l)}_j)$ | derivative of the sigmoid |
+| $\partial z^{(l)}_j/\partial w^{(l)}_{jk}$ | $a^{(l-1)}_k$ | the input on that connection |
+| $\partial z^{(l)}_j/\partial b^{(l)}_j$ | $1$ | |
+| $\partial z^{(l)}_j/\partial a^{(l-1)}_k$ | $w^{(l)}_{jk}$ | the connection's weight |
+
+*Sigmoid derivative, derived:* $\sigma(z) = (1 + e^{-z})^{-1}$, so
+$\sigma'(z) = e^{-z}/(1 + e^{-z})^2 = \sigma(z)\,\big(1 - \sigma(z)\big)$.
+
+Chaining them, with $\delta^{(l)}_j = \partial C_0/\partial z^{(l)}_j$:
+
+$$
+\begin{aligned}
+\delta^{(3)}_j &= 2\left(a^{(3)}_j - y_j\right)\sigma'\!\left(z^{(3)}_j\right) && \text{output error}\\
+\delta^{(l)}_k &= \sigma'\!\left(z^{(l)}_k\right)\sum_j w^{(l+1)}_{jk}\,\delta^{(l+1)}_j && \text{error passed back (sum over every path)}\\
+\frac{\partial C_0}{\partial w^{(l)}_{jk}} &= a^{(l-1)}_k\,\delta^{(l)}_j, \qquad \frac{\partial C_0}{\partial b^{(l)}_j} = \delta^{(l)}_j && \text{the knobs}\\
+\frac{\partial C}{\partial w} &= \frac{1}{n}\sum_{\text{images}}\frac{\partial C_0}{\partial w} && \text{average over the mini-batch}
+\end{aligned}
+$$
+
+Why a **sum** when passing back? Neuron $k$ in layer 2 feeds *all 10* output neurons, so it affects the cost along 10
+paths. Its total effect is the sum over those paths. A layer-1 weight reaches the cost along $16 \times 10 = 160$ paths.
+
+**In matrix form, with the shapes for one mini-batch of $B = 32$** (columns = images):
+
+| Layer | $\delta^{(l)} = \partial C_0/\partial z^{(l)}$ | $\partial C/\partial W^{(l)} = \delta^{(l)} a^{(l-1)\top}/B$ | $\partial C/\partial b^{(l)}$ | passed back: $W^{(l)\top}\delta^{(l)}$ |
+|---|---|---|---|---|
+| 3 | $2(a^{(3)} - y)\odot\sigma'(z^{(3)})$: (10, 32) | (10, 16) | (10, 1) | (16, 32) |
+| 2 | $W^{(3)\top}\delta^{(3)}\odot\sigma'(z^{(2)})$: (16, 32) | (16, 16) | (16, 1) | (16, 32) |
+| 1 | $W^{(2)\top}\delta^{(2)}\odot\sigma'(z^{(1)})$: (16, 32) | (16, 784) | (16, 1) | not needed |
+
+Every gradient has **exactly the shape of its parameter**, as it must: one number per knob.
+
+---
+
+### Q2. How does backprop really work, and why does it matter? Code for backprop and gradient descent
+
+**The algorithm, for one mini-batch:**
+1. **Forward:** compute and *store* every $z^{(l)}$ and $a^{(l)}$, layer by layer.
+2. **Output error:** $\delta^{(3)} = 2(a^{(3)} - y)\odot\sigma'(z^{(3)})$.
+3. **Backward:** for $l = 3, 2, 1$: record $\partial C/\partial W^{(l)} = \delta^{(l)}a^{(l-1)\top}$ and
+   $\partial C/\partial b^{(l)} = \delta^{(l)}$, then pass the error back:
+   $\delta^{(l-1)} = W^{(l)\top}\delta^{(l)}\odot\sigma'(z^{(l-1)})$.
+
+**The trick: reuse.** Each layer's $\delta$ is computed *once* and shared by every weight that needs it. Without
+reuse, each of the 12,544 layer-1 weights would sum 160 path products on its own. With it, the whole backward pass is a
+few matrix multiplications, about the cost of a forward pass. This is **reverse-mode automatic differentiation**.
+
+**Code: backprop** (from the script; one row of the table above per line):
+
+```python
+def backward(W, b, X, Y):
+    B = X.shape[1]
+    z, a = forward(W, b, X)                       # 1. forward pass, keep every z and a
+    T = np.eye(10)[Y].T                           #    one-hot targets y, shape (10, B)
+    dW, db = [None] * 4, [None] * 4
+    dC_da = 2 * (a[3] - T)                        # 2. ∂C0/∂a(3)
+    for l in (3, 2, 1):                           # 3. backward, last layer first
+        delta = dC_da * sigma_prime(z[l])         #    δ(l) = ∂C0/∂a(l) ⊙ σ'(z(l))
+        dW[l] = delta @ a[l - 1].T / B            #    ∂C/∂W(l) = δ(l) a(l-1)ᵀ, averaged over the batch
+        db[l] = delta.mean(axis=1, keepdims=True) #    ∂C/∂b(l) = δ(l), averaged
+        dC_da = W[l].T @ delta                    #    ∂C0/∂a(l-1) = W(l)ᵀ δ(l): hand the error back
+    return dW, db
+```
+
+**Code: gradient descent** (mini-batch SGD; backprop is one line inside the loop):
+
+```python
+def gradient_descent(W, b, X, Y, lr=3.0, batch=32, epochs=3):
+    for epoch in range(epochs):
+        order = np.random.permutation(X.shape[1])          # shuffle every epoch
+        for k in range(0, X.shape[1], batch):
+            i = order[k:k + batch]                         # a random mini-batch
+            dW, db = backward(W, b, X[:, i], Y[i])         # 1. backprop: the gradient
+            for l in (1, 2, 3):                            # 2. step downhill
+                W[l] -= lr * dW[l]                         #    w ← w − η ∂C/∂w
+                b[l] -= lr * db[l]                         #    b ← b − η ∂C/∂b
+    return W, b
+```
+
+**Measured:**
+
+| Check | Result |
+|---|---|
+| backprop vs finite differences (60 random weights) | worst relative error $3\times10^{-6}$ |
+| our NumPy backprop vs **PyTorch autograd** | largest difference $5.6\times10^{-17}$: identical (floating-point level) |
+| 3 epochs of gradient descent (5,625 steps) | **93.93%** test accuracy |
+| backprop vs nudging each knob (Chapter 3, Q2) | **21,886× faster** |
+
+**Why it matters:**
+1. **It makes training possible.** Backprop computes all $N$ derivatives for the cost of about 2–3 forward passes,
+   whatever $N$ is. Nudging costs $N$ forward passes. For a model with a billion parameters, that is the difference
+   between hours and the age of the universe.
+2. **It is what every framework does.** `loss.backward()` in PyTorch runs exactly this algorithm on any network you
+   write; it matched ours to $10^{-17}$. You never write it by hand again, but now you know what it does.
+3. **It is general.** The same chain rule works for any differentiable building block: convolutions, attention, anything.
+4. **History.** Reverse-mode differentiation: Linnainmaa (1970). Applied to neural networks: Werbos (1974). Made famous:
+   Rumelhart, Hinton & Williams (1986). It is the engine of all modern deep learning.
+5. **Its cost is memory** (important for my research area). Step 1 must *store every activation* until the backward pass
+   uses it. For large networks, activations, not weights, dominate training memory. That is the main obstacle to
+   **training on microcontrollers** (tackled in the efficient-ML repo's on-device training chapter).
+
+---
+
+### Q3. Visual representations of backprop and gradient descent
+
+**Backprop, animated.** Forward (activations light up left to right), then the cost, then backward: neurons coloured by
+$\delta$ and connections by $\partial C/\partial w$, from the output to the first layer, then the update step. The
+network is the real one after 200 training steps, on a test image it gets wrong (a 9 it calls a 4):
+
+![backprop animation](figures/backprop.gif)
+
+**Backprop, as a static summary**: the actual numbers for the same image. Top row forward, bottom row backward:
+
+![backprop flow](figures/q4b_backprop_flow.png)
+
+Read the bottom row right to left. Output 4 is too high ($\delta > 0$, red: the cost wants it lower) and output 9 too low
+(blue). Those two errors are sent back through $W^{(3)\top}$ to become layer 2's $\delta$, then layer 1's. The bottom-left
+picture is the gradient for one neuron's 784 weights: it is shaped like the 9 itself, because
+$\partial C/\partial w_{jk} = a_k\,\delta_j$ is non-zero only where the pixel is lit.
+
+**Gradient descent, animated.** Left: what each step does, on a landscape with only 2 knobs so we can see it (note the
+zig-zag across the steep direction). Middle and right: the real network with 13,002 knobs, its cost falling over 5,625
+steps, and its answer for the same 9 changing from wrong to right:
+
+![gradient descent animation](figures/gradient_descent.gif)
+
 ---
 
 ## My notes (written after we discuss each chapter)
 - Chapter 1: discussed (8 questions, see the section above)
 - Chapter 2: discussed (3 questions, see the section above)
 - Chapter 3: discussed (5 questions, see the section above)
-- Chapter 4: *pending*
+- Chapter 4: discussed (3 questions, see the section above). The 3Blue1Brown core series is complete
 
 **Next in the series** (same playlist): Chapters 5–7 on transformers and attention, the maths behind LLMs.
