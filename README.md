@@ -1,0 +1,29 @@
+# Deep Learning Foundations
+
+My notes on how neural networks actually work: what they compute, how they learn (gradient descent), and the exact
+mathematics of backpropagation. For every topic I watch, write the maths, **run experiments** to check the claims, and
+**write the code myself** in the practice exercises.
+
+**[FAQ](FAQ.md)**: every deep-learning question I asked while learning, with answers and a diagram for each.  
+**[Practice](practice/README.md)**: exercises where I write the code myself (NumPy network → backprop → inference in C), each with an automatic checker.
+
+## Roadmap
+
+| # | Topic | Status |
+|---|-------|--------|
+| 01 | [3Blue1Brown, "Neural networks"](01-3blue1brown-neural-networks/): study guide, from-scratch NumPy network, experiments | Ch 1–2 discussed, Ch 3 next |
+| 02 | Karpathy, "Neural Networks: Zero to Hero" (build an autograd engine, up to GPT) | planned |
+| 03 | The maths: Prince *Understanding Deep Learning* · Strang 18.065 · *Mathematics for ML* | planned |
+| 04 | Stanford CS231n: CNNs in depth | planned |
+
+Sister repo: **[efficient-ml-learning](https://github.com/gp-singh-3724/efficient-ml-learning)**, which covers making these
+networks small and fast for edge devices (pruning, quantization, TinyML).
+
+## Setup
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+```
+
+MNIST downloads into `data/` automatically the first time a script needs it.
