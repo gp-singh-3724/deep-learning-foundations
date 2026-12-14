@@ -13,6 +13,9 @@
 .venv/bin/python 01-3blue1brown-neural-networks/code/nn_from_scratch.py     # ~1 min
 ```
 
+> **Before Chapter 3–4:** the maths they use (derivatives, chain rule, gradient, matrix calculus) is recapped from zero in
+> [00 · Calculus recap](../00-calculus-recap/README.md).
+
 ## How to study each chapter
 1. Watch the video once without stopping.
 2. Re-watch with this page open; copy the key equations by hand on paper.
