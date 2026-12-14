@@ -1,4 +1,4 @@
-"""Figures for the calculus recap. Run from the repo root:  .venv/bin/python 00-calculus-recap/code/make_figures.py"""
+"""Figures for the calculus recap. Run from the repo root:  .venv/bin/python 00b-calculus-recap/code/make_figures.py"""
 import os
 
 import matplotlib

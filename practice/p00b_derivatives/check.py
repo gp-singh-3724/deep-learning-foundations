@@ -1,4 +1,4 @@
-"""Checker for P00. Run from the repo root:  .venv/bin/python practice/p00_derivatives/check.py
+"""Checker for P00b. Run from the repo root:  .venv/bin/python practice/p00b_derivatives/check.py
 
 Every test compares YOUR formula with the checker's own nudging, so a wrong formula cannot pass."""
 import os
@@ -88,7 +88,7 @@ def t_softmax():
     assert np.all(np.isfinite(big)), "overflow: subtract z.max() before np.exp"
 
 
-print("P00 - derivatives")
+print("P00b - derivatives")
 test("num_deriv (central difference)", t_num, "(f(x + h) - f(x - h)) / (2 * h)")
 test("sigmoid_prime", t_sig, "s = 1/(1+np.exp(-z)); return s * (1 - s)")
 test("relu_prime", t_relu, "(z > 0).astype(float)")
@@ -96,4 +96,4 @@ test("neuron_grads (chain rule)", t_neuron, "z = w*x + b; a = sigma(z); dC/dw = 
 test("grad_f (partial derivatives)", t_grad, "df/dx: treat y as a constant. df/dy: treat x as a constant")
 test("linear_backward (matrices)", t_linear, "np.outer(delta, x), delta, W.T @ delta")
 test("softmax_ce_grad", t_softmax, "p = softmax(z); p[label] -= 1")
-print(f"\n{passed}/{total} passed" + ("  -> P00 complete! Move on to P01." if passed == total else ""))
+print(f"\n{passed}/{total} passed" + ("  -> P00b complete! Move on to P01." if passed == total else ""))

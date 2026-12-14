@@ -3,7 +3,7 @@
 The idea: a derivative is a prediction ("if I nudge x by h, f changes by about f'(x)·h"). So every rule can be
 tested by actually nudging and comparing. If a formula were wrong, the check would fail.
 
-Run from the repo root:  .venv/bin/python 00-calculus-recap/code/checks.py
+Run from the repo root:  .venv/bin/python 00b-calculus-recap/code/checks.py
 """
 import numpy as np
 

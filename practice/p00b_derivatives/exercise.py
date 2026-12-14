@@ -1,10 +1,10 @@
-"""P00 - Derivatives (calculus recap).
+"""P00b - Derivatives (calculus recap).
 
-Write each derivative BY HAND (from the rules in 00-calculus-recap/README.md), not by nudging, except in
+Write each derivative BY HAND (from the rules in 00b-calculus-recap/README.md), not by nudging, except in
 num_deriv, which IS nudging. The checker then tests your formulas against nudging. Run from the repo root:
-    .venv/bin/python practice/p00_derivatives/check.py
+    .venv/bin/python practice/p00b_derivatives/check.py
 
-Rules: NumPy only. Don't read 00-calculus-recap/code/checks.py until the checker passes.
+Rules: NumPy only. Don't read 00b-calculus-recap/code/checks.py until the checker passes.
 """
 import numpy as np
 

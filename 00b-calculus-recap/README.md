@@ -1,16 +1,17 @@
-# 00 · Calculus recap: only what deep learning needs
+# 00b · Calculus recap: only what deep learning needs
 
 Training a neural network is calculus: the **derivative** says which way to turn each knob, the **chain rule** is
 backpropagation, the **gradient** is the direction of gradient descent, and the **second derivative** sets the
-learning-rate limit. This page builds those ideas from zero, in the order they depend on each other.
+learning-rate limit. This page builds those ideas from zero, in the order they depend on each other. It assumes the vectors and matrices of
+[00a · Linear algebra recap](../00a-linear-algebra-recap/README.md) (read that first).
 
 Every rule here is **checked numerically** by [`code/checks.py`](code/checks.py): it computes the formula, then nudges
 the input and measures, and the two must agree. Figures: [`code/make_figures.py`](code/make_figures.py).
-Practice: **[P00](../practice/p00_derivatives/exercise.py)**, where you write the derivatives yourself.
+Practice: **[P00b](../practice/p00b_derivatives/exercise.py)**, where you write the derivatives yourself.
 
 ```bash
-.venv/bin/python 00-calculus-recap/code/checks.py            # every rule, formula vs nudging
-.venv/bin/python practice/p00_derivatives/check.py           # your own derivatives
+.venv/bin/python 00b-calculus-recap/code/checks.py            # every rule, formula vs nudging
+.venv/bin/python practice/p00b_derivatives/check.py           # your own derivatives
 ```
 
 ```mermaid
