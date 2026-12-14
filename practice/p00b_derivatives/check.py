@@ -96,4 +96,4 @@ test("neuron_grads (chain rule)", t_neuron, "z = w*x + b; a = sigma(z); dC/dw = 
 test("grad_f (partial derivatives)", t_grad, "df/dx: treat y as a constant. df/dy: treat x as a constant")
 test("linear_backward (matrices)", t_linear, "np.outer(delta, x), delta, W.T @ delta")
 test("softmax_ce_grad", t_softmax, "p = softmax(z); p[label] -= 1")
-print(f"\n{passed}/{total} passed" + ("  -> P00b complete! Move on to P01." if passed == total else ""))
+print(f"\n{passed}/{total} passed" + ("  -> P00b complete! Move on to P00c." if passed == total else ""))

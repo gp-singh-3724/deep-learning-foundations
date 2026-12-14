@@ -15,7 +15,8 @@
 
 > **Maths prerequisites, recapped from zero:** [00a · Linear algebra](../00a-linear-algebra-recap/README.md) (vectors,
 > matrices, eigenvalues: useful from Chapter 1) and [00b · Calculus](../00b-calculus-recap/README.md) (derivatives,
-> chain rule, gradient: needed for Chapters 2–4).
+> chain rule, gradient: needed for Chapters 2–4) and [00c · Probability](../00c-probability-recap/README.md) (softmax,
+> cross-entropy, why mini-batch noise ∝ 1/√B).
 
 ## How to study each chapter
 1. Watch the video once without stopping.

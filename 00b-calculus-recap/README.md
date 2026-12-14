@@ -8,6 +8,7 @@ learning-rate limit. This page builds those ideas from zero, in the order they d
 Every rule here is **checked numerically** by [`code/checks.py`](code/checks.py): it computes the formula, then nudges
 the input and measures, and the two must agree. Figures: [`code/make_figures.py`](code/make_figures.py).
 Practice: **[P00b](../practice/p00b_derivatives/exercise.py)**, where you write the derivatives yourself.
+Next: [00c · Probability recap](../00c-probability-recap/README.md).
 
 ```bash
 .venv/bin/python 00b-calculus-recap/code/checks.py            # every rule, formula vs nudging

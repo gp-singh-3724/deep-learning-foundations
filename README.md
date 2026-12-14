@@ -13,6 +13,7 @@ mathematics of backpropagation. For every topic I watch, write the maths, **run 
 |---|-------|--------|
 | 00a | [Linear algebra recap](00a-linear-algebra-recap/): vectors, dot product, matrices as functions, rank, eigenvalues, SVD (with MNIST experiments) | ready: start here |
 | 00b | [Calculus recap](00b-calculus-recap/): derivatives, chain rule, gradient, matrix calculus, Taylor: every rule checked by code | ready: after 00a |
+| 00c | [Probability recap](00c-probability-recap/): expectation and variance, averages (1/√B), softmax, likelihood → cost functions, entropy and KL, calibration (MNIST) | ready: after 00b |
 | 01 | [3Blue1Brown, "Neural networks"](01-3blue1brown-neural-networks/): study guide, from-scratch NumPy network, experiments | Ch 1–4 discussed ✓ |
 | 02 | Karpathy, "Neural Networks: Zero to Hero" (build an autograd engine, up to GPT) | planned |
 | 03 | The maths: Prince *Understanding Deep Learning* · Strang 18.065 · *Mathematics for ML* | planned |

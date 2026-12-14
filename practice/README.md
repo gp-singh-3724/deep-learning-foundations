@@ -4,7 +4,7 @@ Reading and watching is not enough; these exercises make me **write** every piec
 `# TODO` gaps and a checker that tests my code and gives a hint when something is wrong.
 
 **Rules**
-1. Don't look at the reference code (`00a-linear-algebra-recap/code/`, `00b-calculus-recap/code/`, `01-3blue1brown-neural-networks/code/`) until the checker passes.
+1. Don't look at the reference code (`00a-linear-algebra-recap/code/`, `00b-calculus-recap/code/`, `00c-probability-recap/code/`, `01-3blue1brown-neural-networks/code/`) until the checker passes.
 2. Run every checker from the repo root.
 3. When stuck, re-watch the chapter or ask; then write the answers in my own words.
 
@@ -12,6 +12,7 @@ Reading and watching is not enough; these exercises make me **write** every piec
 |---|---|---|---|---|
 | P00a | [Linear algebra](p00a_linear_algebra/exercise.py) | Linear algebra recap | dot product, cosine similarity, matrix × vector (row and column views), matrix × matrix, collapsing two linear layers, power iteration, best rank-k approximation | every result matches NumPy; Eckart–Young error |
 | P00b | [Derivatives](p00b_derivatives/exercise.py) | Calculus recap | central difference, σ' and ReLU', one neuron's gradient by the chain rule, a gradient, a layer's backward pass, softmax + cross-entropy | every formula matches the checker's own nudging |
+| P00c | [Probability](p00c_probability/exercise.py) | Probability recap | mean and variance, Bayes, stable softmax, stable cross-entropy, entropy, KL, calibration error | exact values, no overflow on extreme inputs, ECE ≈ 0 for a calibrated model |
 | P01 | [Neuron and layer](p01_neuron_and_layer/exercise.py) | 3B1B Ch 1 | sigmoid, one neuron, one layer as a matrix product, the full forward pass, parameter count, Xavier init | the FAQ's weighted-vote example gives 0.4378; 13,002 parameters; neurons start different |
 | P02 | [Cost and gradient descent](p02_cost_and_gradient_descent/exercise.py) | 3B1B Ch 2 | one-hot targets, the cost function, a numerical gradient, gradient descent | descent reaches the minimum; draws **my** descent path for a good and a too-large learning rate |
 | P02b | [Feel the slowness](p02_cost_and_gradient_descent/feel_the_slowness.py) | 3B1B Ch 2→3 | (given) uses my P02 code on the real network | one numerical gradient ≈ 28 s, so training would take ~38 h |
@@ -21,6 +22,7 @@ Reading and watching is not enough; these exercises make me **write** every piec
 ```bash
 .venv/bin/python practice/p00a_linear_algebra/check.py
 .venv/bin/python practice/p00b_derivatives/check.py
+.venv/bin/python practice/p00c_probability/check.py
 .venv/bin/python practice/p01_neuron_and_layer/check.py
 .venv/bin/python practice/p02_cost_and_gradient_descent/check.py
 .venv/bin/python practice/p02_cost_and_gradient_descent/feel_the_slowness.py
@@ -35,6 +37,7 @@ quantization in C.
 ## My progress
 - [ ] P00a
 - [ ] P00b
+- [ ] P00c
 - [ ] P01
 - [ ] P02 (+ P02b)
 - [ ] P03
