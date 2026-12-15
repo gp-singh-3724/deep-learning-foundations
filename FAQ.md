@@ -3,7 +3,7 @@
 Questions I asked while learning deep learning, with the answers. Each one has a diagram, and most are backed by an
 experiment I ran (code in this repo). Grouped by topic, newest at the bottom of each topic.
 
-**Topics:** [Resources](#resources) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation)
+**Topics:** [Resources](#resources) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation) · [Data and behaviour](#data-and-behaviour)
 
 > Efficient / edge AI questions (pruning, accelerators, MACs, roofline, sensors) are in the sister repo
 > **[efficient-ml-learning](https://github.com/gp-singh-3724/efficient-ml-learning/blob/main/FAQ.md)**.
@@ -351,3 +351,53 @@ Backprop (forward → cost → errors flowing backwards → update) on a real te
 Gradient descent: each step on a 2-knob landscape, and the real 13,002-knob network's cost and answer over 5,625 steps:
 
 ![gradient descent animation](01-3blue1brown-neural-networks/figures/gradient_descent.gif)
+
+---
+
+## Data and behaviour
+
+### Q: If networks are "like the brain", what corresponds to distraction? And could we train a network on "bloom scrolling" so it never learns "doom scrolling"?
+*Asked 15 Dec 2026*
+
+```mermaid
+flowchart LR
+    D["what the network is fed"] --> J["junk / noisy / shortcut data<br/>(doom scrolling)"]
+    D --> Q["curated, high-quality,<br/>well-ordered data (bloom scrolling)"]
+    J --> R["shortcuts · forgetting ·<br/>'brain rot' · model collapse"]
+    Q --> G["better skills from less data"]
+    Q -. "but if it never sees junk" .-> N["naive: can't recognise or refuse it"]
+```
+
+The brain analogy is loose (a neuron here is a weighted sum plus a threshold), but the behaviours map surprisingly well.
+
+**What "distraction" is in a network:**
+- **Shortcut learning** (Geirhos et al. 2020): the network attends to the wrong cue, e.g. it calls an animal a
+  cow because of the *grass* behind it. Closest match to being distracted.
+- **Irrelevant context:** language models get noticeably worse when an unrelated sentence is added to a maths
+  problem (Shi et al. 2023, "LLMs can be easily distracted by irrelevant context"). *Attention* is literally the
+  mechanism that decides what to focus on.
+- **Noisy labels and outliers:** wrong examples pull the gradient in useless directions.
+- **Interference / catastrophic forgetting:** a flood of new data overwrites what was learned before.
+- **Adversarial examples:** an invisible change to an image flips the answer.
+
+**Doom scrolling for networks is real research:**
+- **"Brain rot":** a 2025 preprint (Xing et al., "LLMs Can Get Brain Rot!") kept training language models on
+  short, viral, engagement-bait posts. Their reasoning, long-context skill and safety dropped, and further
+  training on good data only partly repaired them.
+- **Model collapse** (Shumailov et al., *Nature* 2024): models trained on other models' generated output
+  progressively lose the rare, interesting parts of the data.
+
+**Bloom scrolling is also real:**
+- **Data quality over quantity:** small models trained on "textbook-quality" data beat much larger ones
+  (Gunasekar et al. 2023, "Textbooks Are All You Need"); keeping only the most useful examples can beat using
+  all of them (Sorscher et al. 2022, data pruning).
+- **Curriculum learning** (Bengio et al. 2009): easy examples first, then harder ones, like a good teacher.
+
+**The catch with "never know about doom scrolling":** a network that never sees bad content cannot *recognise*
+it. Filtering toxic text out of pretraining made models generate less toxicity but made them worse at
+*detecting* it (Longpre et al. 2023). The more robust target is "aware but not attracted": know what junk is,
+and prefer the good. Preference training (RLHF) does this for language models.
+
+**The most literal version:** doom scrolling is *produced* by recommender networks trained to maximise clicks
+and watch time. Training them for users' long-term well-being instead (research on aligning recommender
+systems with human values) is "teaching the network to bloom scroll for you".
