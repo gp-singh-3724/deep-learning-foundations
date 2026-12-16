@@ -18,6 +18,7 @@ Reading and watching is not enough; these exercises make me **write** every piec
 | P02b | [Feel the slowness](p02_cost_and_gradient_descent/feel_the_slowness.py) | 3B1B Ch 2→3 | (given) uses my P02 code on the real network | one numerical gradient ≈ 28 s, so training would take ~38 h |
 | P03 | [Backpropagation](p03_backprop/exercise.py) | 3B1B Ch 3–4 | batch forward, **backprop**, mini-batch SGD | gradients match finite differences; **≥ 90% on MNIST**; saves my network |
 | P04 | [Inference in C](p04_inference_in_c/README.md) | embedded | the network in C: no malloc, fixed buffers | C output = Python output (to 1e-4); reports µs per inference, Flash and RAM |
+| P05 | [Your own autograd engine](p05_autograd_engine/exercise.py) | **before** Karpathy video 1 | a `Value` class that records +, *, **, tanh, relu and back-propagates automatically; Neuron, Layer, MLP on top; a training loop | every gradient matches PyTorch; handles reuse and two paths; learns XOR |
 
 ```bash
 .venv/bin/python practice/p00a_linear_algebra/check.py
@@ -28,10 +29,11 @@ Reading and watching is not enough; these exercises make me **write** every piec
 .venv/bin/python practice/p02_cost_and_gradient_descent/feel_the_slowness.py
 .venv/bin/python practice/p03_backprop/check.py
 .venv/bin/python practice/p04_inference_in_c/export_weights.py && make -C practice/p04_inference_in_c run
+.venv/bin/python practice/p05_autograd_engine/check.py
 ```
 
-**Coming next** (added as I reach those chapters): P05 my own controlled experiments (learning rate, width,
-initialisation: one change at a time); P06 prune my own network and run the sparse version in C; P07 int8
+**Coming next** (added as I reach those chapters): P06 my own controlled experiments (learning rate, width,
+initialisation: one change at a time); P07 prune my own network and run the sparse version in C; P08 int8
 quantization in C.
 
 ## My progress
@@ -42,3 +44,4 @@ quantization in C.
 - [ ] P02 (+ P02b)
 - [ ] P03
 - [ ] P04
+- [ ] P05 (before Karpathy video 1)
