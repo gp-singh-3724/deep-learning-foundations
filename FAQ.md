@@ -3,7 +3,7 @@
 Questions I asked while learning deep learning, with the answers. Each one has a diagram, and most are backed by an
 experiment I ran (code in this repo). Grouped by topic, newest at the bottom of each topic.
 
-**Topics:** [Resources](#resources) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation) · [Data and behaviour](#data-and-behaviour)
+**Topics:** [Resources](#resources) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation) · [Data and behaviour](#data-and-behaviour) · [Biology-inspired ideas](#biology-inspired-ideas)
 
 > Efficient / edge AI questions (pruning, accelerators, MACs, roofline, sensors) are in the sister repo
 > **[efficient-ml-learning](https://github.com/gp-singh-3724/efficient-ml-learning/blob/main/FAQ.md)**.
@@ -401,3 +401,46 @@ and prefer the good. Preference training (RLHF) does this for language models.
 **The most literal version:** doom scrolling is *produced* by recommender networks trained to maximise clicks
 and watch time. Training them for users' long-term well-being instead (research on aligning recommender
 systems with human values) is "teaching the network to bloom scroll for you".
+
+---
+
+## Biology-inspired ideas
+
+### Q: A biological neuron takes input through many dendrites and sends its signal out through many axon terminals. Can we use the same concept?
+*Asked 16 Dec 2026*
+
+```mermaid
+flowchart LR
+    subgraph BIO["biological neuron"]
+      d1["dendrite branch 1<br/>(computes something itself)"] --> soma["soma<br/>adds up, fires a spike"]
+      d2["dendrite branch 2"] --> soma
+      d3["dendrite branch 3"] --> soma
+      soma --> ax["axon"] --> t1["terminal → neuron A"]
+      ax --> t2["terminal → neuron B"]
+      ax --> t3["terminal → neuron C"]
+    end
+    subgraph ANN["artificial neuron"]
+      x1["x1 · w1"] --> s["Σ + b → ReLU<br/>(one number)"]
+      x2["x2 · w2"] --> s
+      x3["x3 · w3"] --> s
+      s --> o1["→ every neuron<br/>of the next layer"]
+    end
+```
+
+**Part of it is already there.** An artificial neuron receives from many inputs (fan-in, like dendrites) and sends
+its one output to every neuron in the next layer (fan-out, like axon terminals), each with its own weight (like
+each synapse having its own strength).
+
+**What biology does that the standard artificial neuron does NOT, and the research each became:**
+
+| Biology | Standard artificial neuron | Research that adds it |
+|---|---|---|
+| **Dendrites compute** non-linearly, branch by branch; one cortical neuron behaves like a 2-layer (or deeper) network on its own (Poirazi et al. 2003; Beniaguev et al. 2021) | inputs are only weighted and added | dendritic neuron models; **active dendrites** (Iyer et al. 2022): branches switched on by context, which reduces forgetting when one network learns several tasks |
+| the **connection itself** shapes the signal | a connection is one number (a weight) | **Kolmogorov–Arnold Networks** (KAN, Liu et al. 2024): a small learnable function on every connection |
+| a neuron's output can be **routed** to some targets and not others | output goes to every next neuron | **capsule networks** (dynamic routing, Sabour et al. 2017); **mixture of experts** (send each input only to some experts) |
+| signals are **spikes** (short pulses, mostly silent) | a real number every step | **spiking neural networks**, run on neuromorphic chips (Intel Loihi, IBM TrueNorth): very low energy, a strong edge-AI direction |
+| each neuron connects to ~a few thousand of ~86 billion: **very sparse** | fully connected layers | pruning and sparse networks |
+
+**Honest caveat:** "closer to biology" is not automatically "better". Each of these is studied because it buys
+something measurable (less forgetting, fewer parameters, less energy), and each has costs (KANs and spiking
+networks are harder to train and run slowly on ordinary GPUs).
