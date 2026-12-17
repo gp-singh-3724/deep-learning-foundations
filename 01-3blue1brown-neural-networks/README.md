@@ -13,6 +13,15 @@
 .venv/bin/python 01-3blue1brown-neural-networks/code/nn_from_scratch.py     # ~1 min
 ```
 
+**From scratch vs PyTorch, side by side:** [`code/scratch_vs_pytorch.py`](code/scratch_vs_pytorch.py) writes the same
+network twice: (A) NumPy only, even reading MNIST's raw bytes; (B) PyTorch. Both start from identical weights; it proves
+they compute the same gradients (differences ~1e-17), then trains both. Its docstring lists changes to try in both
+versions (layer sizes, learning rate, ReLU, cross-entropy) to feel what the library saves you.
+
+```bash
+.venv/bin/python 01-3blue1brown-neural-networks/code/scratch_vs_pytorch.py --epochs 3 --hidden 16,16 --lr 3.0   # ~10 s
+```
+
 > **Maths prerequisites, recapped from zero:** [00a · Linear algebra](../00a-linear-algebra-recap/README.md) (vectors,
 > matrices, eigenvalues: useful from Chapter 1) and [00b · Calculus](../00b-calculus-recap/README.md) (derivatives,
 > chain rule, gradient: needed for Chapters 2–4) and [00c · Probability](../00c-probability-recap/README.md) (softmax,
