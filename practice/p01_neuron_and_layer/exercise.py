@@ -11,7 +11,7 @@ import numpy as np
 def sigmoid(z):
     """sigma(z) = 1 / (1 + e^(-z)). Must work for a number AND for a whole NumPy array (element by element)."""
     # TODO
-    raise NotImplementedError
+    return 1 / (1 + np.exp(-z))
 
 
 def neuron(a, w, b):
@@ -22,7 +22,7 @@ def neuron(a, w, b):
     return: sigma(w . a + b), a number
     """
     # TODO
-    raise NotImplementedError
+    return sigmoid(np.dot(w,a)+b)
 
 
 def layer(a, W, b):
@@ -33,8 +33,7 @@ def layer(a, W, b):
     return: shape (n_out,)
     """
     # TODO
-    raise NotImplementedError
-
+    return sigmoid(np.dot(W,a)+b)
 
 def forward(x, Ws, bs):
     """The whole network: apply `layer` once per (W, b) pair, feeding each output into the next layer.
@@ -43,8 +42,10 @@ def forward(x, Ws, bs):
     return: the output layer's activations
     """
     # TODO
-    raise NotImplementedError
-
+    a = x
+    for W,b in zip(Ws,bs):
+        a = layer(a,W,b)
+    return a
 
 def count_params(sizes):
     """Number of weights + biases for a fully connected network with these layer sizes.
@@ -60,4 +61,5 @@ def init_params(sizes, seed=0):
     Use rng = np.random.default_rng(seed).
     """
     # TODO
-    raise NotImplementedError
+    rng = np.random.default_rng(seed)
+    

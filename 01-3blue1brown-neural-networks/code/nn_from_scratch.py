@@ -31,14 +31,19 @@ rng = np.random.default_rng(0)
 
 # ---------------------------------------------------------------------------
 # Data: MNIST handwritten digits, as in the videos
+# 60000, 784
 # ---------------------------------------------------------------------------
 def load_mnist():
-    tr = datasets.MNIST(DATA, train=True, download=True)
-    te = datasets.MNIST(DATA, train=False, download=True)
-    X = tr.data.numpy().reshape(-1, 784).astype(np.float32) / 255.0      # pixel brightness 0..1
-    Xt = te.data.numpy().reshape(-1, 784).astype(np.float32) / 255.0
-    Y = np.eye(10, dtype=np.float32)[tr.targets.numpy()]                 # one-hot: digit 3 -> [0,0,0,1,0,...]
-    return X, Y, Xt, te.targets.numpy()
+    train = datasets.MNIST(DATA, train=True, download=True)
+    test = datasets.MNIST(DATA, train=False, download=True)
+    # print(train.data.shape, test.data.shape)
+    # 60000, 28, 28 -> 60000 images, 28 rows, 28 columns  ->  60000, 784 
+    X = train.data.numpy().reshape(-1, 784).astype(np.float32) / 255.0      # pixel brightness 0..1
+    Xt = test.data.numpy().reshape(-1, 784).astype(np.float32) / 255.0
+    Y = np.eye(10, dtype=np.float32)[train.targets.numpy()]                 # one-hot: digit 3 -> [0,0,0,1,0,...]
+    print(f"X: Rows {X.shape[0]}, Columns {X.shape[1]}")
+    print(f"Y: Rows {Y.shape[0]}, Columns {Y.shape[1]}")
+    return X, Y, Xt, test.targets.numpy()
 
 
 def sigmoid(z):
@@ -59,6 +64,8 @@ class Network:
         # W^(L) has shape (neurons in L, neurons in L-1): row j = the weights INTO neuron j
         self.W = [rng.normal(0, 1, (n, m)) / np.sqrt(m) for m, n in zip(sizes[:-1], sizes[1:])]
         self.b = [np.zeros((n, 1)) for n in sizes[1:]]
+        print(f"W: Rows {self.W[0].shape[0]}, Columns {self.W[0].shape[1]}")
+        print(f"b: Rows {self.b[0].shape[0]}, Columns {self.b[0].shape[1]}")
 
     def n_params(self):
         return sum(w.size for w in self.W) + sum(b.size for b in self.b)

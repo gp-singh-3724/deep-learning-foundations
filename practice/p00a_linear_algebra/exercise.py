@@ -13,7 +13,10 @@ import numpy as np
 def dot(a, b):
     """sum_i a[i] * b[i] for two 1-D arrays of the same length.  (README §2)"""
     # TODO
-    raise NotImplementedError
+    dot_product = 0
+    for i in range(len(a)):
+        dot_product += a[i] * b[i]
+    return dot_product
 
 
 def cosine_similarity(a, b):

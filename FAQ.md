@@ -444,3 +444,28 @@ each synapse having its own strength).
 **Honest caveat:** "closer to biology" is not automatically "better". Each of these is studied because it buys
 something measurable (less forgetting, fewer parameters, less energy), and each has costs (KANs and spiking
 networks are harder to train and run slowly on ordinary GPUs).
+
+### Q: After training, is each hidden layer a learned function, a "feature" of the data?
+*Asked 17 Dec 2026*
+
+```mermaid
+flowchart LR
+    X["image<br/>784 pixels"] -->|"f₁(x) = σ(W₁x + b₁)"| H1["16 features<br/>(learned)"]
+    H1 -->|"f₂"| H2["16 features<br/>(more abstract)"]
+    H2 -->|"f₃"| O["10 scores"]
+    N["the whole network = f₃(f₂(f₁(x)))"]
+```
+
+Yes, with three precisions:
+- **Each layer is a learned function** $f_L(a) = \sigma(W_L a + b_L)$; the network is their composition
+  $f_3(f_2(f_1(x)))$. Training chooses the $W$s and $b$s, so it *learns the functions*.
+- **Each neuron is one feature** (one number per input: "how much of my pattern is here"); a layer's output is a
+  **representation**: the input re-described in the network's own learned features. This is why deep learning is
+  also called *representation learning*.
+- **Features get more abstract with depth.** Measured in efficient-ml e01: early-layer features transferred to a new
+  task (98.3% on digits from a clothing network), late-layer ones were specialised.
+
+**Caveat:** the features are rarely as clean as "one neuron = one edge". 3Blue1Brown's hope that hidden neurons would
+detect strokes and loops is not what the trained weights look like (Chapter 2). Neurons often mix several concepts
+(*polysemantic*), because networks pack more features than they have neurons (*superposition*, Elhage et al. 2022).
+Finding out what features a network learned is the field of **interpretability**.
