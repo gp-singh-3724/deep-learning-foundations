@@ -266,3 +266,5 @@ the argmax) (Guo et al. 2017).
 | cross-entropy vs squared error | [3B1B Ch 3, Q1](../01-3blue1brown-neural-networks/README.md#discussion-my-questions-after-chapter-3) |
 | softmax + cross-entropy gradient | [calculus recap §2, §5](../00b-calculus-recap/README.md) |
 | distillation, quantization calibration | [efficient-ml-learning](https://github.com/gp-singh-3724/efficient-ml-learning) (chapters 02–03) |
+
+Next: [00d · Number representation](../00d-number-representation/README.md).
