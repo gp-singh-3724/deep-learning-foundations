@@ -3,7 +3,7 @@
 Questions I asked while learning deep learning, with the answers. Each one has a diagram, and most are backed by an
 experiment I ran (code in this repo). Grouped by topic, newest at the bottom of each topic.
 
-**Topics:** [Resources](#resources) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation) · [Data and behaviour](#data-and-behaviour) · [Biology-inspired ideas](#biology-inspired-ideas)
+**Topics:** [Resources](#resources) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation) · [Data and behaviour](#data-and-behaviour) · [Biology-inspired ideas](#biology-inspired-ideas) · [Transformers and LLMs](#transformers-and-llms)
 
 > Efficient / edge AI questions (pruning, accelerators, MACs, roofline, sensors) are in the sister repo
 > **[efficient-ml-learning](https://github.com/gp-singh-3724/efficient-ml-learning/blob/main/FAQ.md)**.
@@ -469,3 +469,61 @@ Yes, with three precisions:
 detect strokes and loops is not what the trained weights look like (Chapter 2). Neurons often mix several concepts
 (*polysemantic*), because networks pack more features than they have neurons (*superposition*, Elhage et al. 2022).
 Finding out what features a network learned is the field of **interpretability**.
+
+---
+
+## Transformers and LLMs
+
+### Q: What is the difference between a conventional neural network and the LLM (Transformer) architecture, where "attention" comes in?
+*Asked 17 Dec 2026*
+
+```mermaid
+flowchart TB
+    subgraph MLP["conventional network (3Blue1Brown)"]
+      i1["one fixed-size input<br/>(784 pixels)"] --> f1["layers with FIXED weights"] --> o1["one answer"]
+    end
+    subgraph TR["Transformer block (repeated N times)"]
+      t["sequence of tokens<br/>each → a vector (+ its position)"] --> at["ATTENTION<br/>every token looks at the others;<br/>mixing weights computed from the data"]
+      at --> ml["small conventional network<br/>applied to each token separately"]
+      ml --> nx["→ next block … → probabilities<br/>of the next token"]
+      t -. "skip connection" .-> ml
+      at -. "skip connection" .-> nx
+    end
+```
+
+| | Conventional network (MLP) | Transformer / LLM |
+|---|---|---|
+| Input | one fixed-size vector | a **sequence** of tokens (word pieces), any length up to a limit |
+| How parts of the input combine | through weights fixed after training | **attention**: each token decides, *per input*, how much to take from every other token |
+| Order of the input | built into which weight touches which pixel | added explicitly (*positional encoding*), since attention itself ignores order |
+| Inside each block | — | attention, then a small **conventional network** per token, both with skip connections |
+| Output | one answer (e.g. the digit) | probabilities for the **next token**; generating text = repeating that |
+| Training cost | cross-entropy on labels | the same cross-entropy, where the "label" is simply the next word of real text |
+
+**Attention in one formula:** each token's vector is turned into a **query** ("what am I looking for?"), a **key**
+("what do I contain?") and a **value** ("what do I pass on?"), each by a learned weight matrix:
+
+$$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d}}\right)V$$
+
+1. $QK^\top$: dot product of every query with every key = how well each pair matches (the dot product = similarity, 00a §2).
+2. $/\sqrt{d}$: keeps the scores from growing with vector length (the same reason as Xavier's $1/\sqrt{n}$, 00c §2).
+3. softmax of each row: turns the scores into weights that sum to 1 (00c §4).
+4. $\times V$: each token's new vector = a weighted mix of all tokens' values.
+
+Tiny example (3 tokens, made-up 2-number vectors; computed):
+```
+tokens: "it" [1, 0]   "animal" [0.9, 0.1]   "street" [0, 1]
+attention weights:          it    animal  street
+   "it"      looks at:     0.41   0.38    0.20     ← mostly at itself and "animal" (similar vectors)
+   "street"  looks at:     0.24   0.26    0.49
+new "it" = 0.41·it + 0.38·animal + 0.20·street = [0.76, 0.24]
+```
+In a trained model the matrices are learned so that, e.g., "it" attends to the noun it refers to.
+
+**The key difference in one sentence:** in a conventional network the connection strengths are fixed after
+training; in attention, the connections *between tokens* are computed fresh for every input. The network rewires
+itself per input.
+
+**Cost:** every token attends to every other token, so attention grows with the **square** of the sequence length.
+Making that cheaper (FlashAttention, caching keys and values, quantizing LLMs) is a large part of efficient-AI
+research. Karpathy's course builds a small GPT step by step.
