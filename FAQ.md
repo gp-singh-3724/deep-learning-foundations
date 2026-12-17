@@ -352,6 +352,35 @@ Gradient descent: each step on a 2-knob landscape, and the real 13,002-knob netw
 
 ![gradient descent animation](01-3blue1brown-neural-networks/figures/gradient_descent.gif)
 
+
+### Q: Doesn't the layer chain make a single point of failure? Backprop helps, but nothing guarantees it makes things better.
+*Asked 17 Dec 2026*
+
+```mermaid
+flowchart LR
+    subgraph INF["at inference (deployed): no backprop at all"]
+      x["input"] --> l1["layer 1 ✗ damaged"] --> l2["layer 2"] --> o["output: wrong"]
+    end
+    subgraph TR["in training: the backward signal uses the same chain"]
+      c["cost"] --> g3["δ layer 3"] --> g2["δ layer 2"] --> g1["δ layer 1"]
+    end
+```
+
+Right: backprop guarantees very little.
+- **What it does guarantee:** for a small enough step, one update lowers the cost *on the batch it was computed
+  on* (the first-order Taylor argument, 00b §6). Nothing about test accuracy, the best possible weights, or the
+  next batch.
+- **It can make things worse:** too large a step diverges (P02 at lr 0.45); noisy mini-batches move the wrong way;
+  it can overfit; it faithfully learns from bad data (poisoning); learning a new task overwrites an old one.
+- **The backward signal has its own single chain:** layer 1's update is the error passed back through every later
+  layer, so it can vanish or explode.
+- **Most importantly, backprop does nothing after deployment.** Training is over; if a layer is damaged on the
+  device (bit flip, low voltage), nothing repairs it. Robustness then has to come from the **architecture**:
+  measured in efficient-ml e05, deleting one layer left a plain network at 8% but a two-branch network with one
+  branch damaged at 88%.
+- If retraining *is* possible, it helps a lot (efficient-ml e01: 95% pruning → 54.6%, after retraining 91.8%),
+  but edge devices often cannot retrain.
+
 ---
 
 ## Data and behaviour
