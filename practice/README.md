@@ -4,7 +4,7 @@ Reading and watching is not enough; these exercises make me **write** every piec
 `# TODO` gaps and a checker that tests my code and gives a hint when something is wrong.
 
 **Rules**
-1. Don't look at the reference code (`00a-linear-algebra-recap/code/`, `00b-calculus-recap/code/`, `00c-probability-recap/code/`, `00d-number-representation/code/`, `01-3blue1brown-neural-networks/code/`) until the checker passes.
+1. Don't look at the reference code (`00a-linear-algebra-recap/code/`, `00b-calculus-recap/code/`, `00c-probability-recap/code/`, `00d-number-representation/code/`, `01-3blue1brown-neural-networks/code/`, `01b-cnn-basics/code/`) until the checker passes.
 2. Run every checker from the repo root.
 3. When stuck, re-watch the chapter or ask; then write the answers in my own words.
 
@@ -18,6 +18,7 @@ Reading and watching is not enough; these exercises make me **write** every piec
 | P02 | [Cost and gradient descent](p02_cost_and_gradient_descent/exercise.py) | 3B1B Ch 2 | one-hot targets, the cost function, a numerical gradient, gradient descent | descent reaches the minimum; draws **my** descent path for a good and a too-large learning rate |
 | P02b | [Feel the slowness](p02_cost_and_gradient_descent/feel_the_slowness.py) | 3B1B Ch 2→3 | (given) uses my P02 code on the real network | one numerical gradient ≈ 28 s, so training would take ~38 h |
 | P03 | [Backpropagation](p03_backprop/exercise.py) | 3B1B Ch 3–4 | batch forward, **backprop**, mini-batch SGD | gradients match finite differences; **≥ 90% on MNIST**; saves my network |
+| P03b | [Convolution from scratch](p03b_convolution/exercise.py) | CNN basics (01b) | output size, conv (channels, stride, padding), max-pool, params and MACs, im2col, **conv backward**, depthwise-separable ratio | every result matches PyTorch, including all three gradients |
 | P04 | [Inference in C](p04_inference_in_c/README.md) | embedded | the network in C: no malloc, fixed buffers | C output = Python output (to 1e-4); reports µs per inference, Flash and RAM |
 | P05 | [Your own autograd engine](p05_autograd_engine/exercise.py) | **before** Karpathy video 1 | a `Value` class that records +, *, **, tanh, relu and back-propagates automatically; Neuron, Layer, MLP on top; a training loop | every gradient matches PyTorch; handles reuse and two paths; learns XOR |
 
@@ -30,6 +31,7 @@ Reading and watching is not enough; these exercises make me **write** every piec
 .venv/bin/python practice/p02_cost_and_gradient_descent/check.py
 .venv/bin/python practice/p02_cost_and_gradient_descent/feel_the_slowness.py
 .venv/bin/python practice/p03_backprop/check.py
+.venv/bin/python practice/p03b_convolution/check.py
 .venv/bin/python practice/p04_inference_in_c/export_weights.py && make -C practice/p04_inference_in_c run
 .venv/bin/python practice/p05_autograd_engine/check.py
 ```
@@ -46,5 +48,6 @@ quantization in C.
 - [ ] P01
 - [ ] P02 (+ P02b)
 - [ ] P03
+- [ ] P03b
 - [ ] P04
 - [ ] P05 (before Karpathy video 1)
