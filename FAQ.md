@@ -376,8 +376,9 @@ Right: backprop guarantees very little.
   layer, so it can vanish or explode.
 - **Most importantly, backprop does nothing after deployment.** Training is over; if a layer is damaged on the
   device (bit flip, low voltage), nothing repairs it. Robustness then has to come from the **architecture**:
-  measured in efficient-ml e05, deleting one layer left a plain network at 8% but a two-branch network with one
-  branch damaged at 88%.
+  measured in efficient-ml e05, deleting one layer left a plain network at 8%; a two-branch network kept 18–38% in
+  the worst case (88% only when the damaged branch was the one it barely used). Two paths help, but only fully if
+  training makes each path able to work alone.
 - If retraining *is* possible, it helps a lot (efficient-ml e01: 95% pruning → 54.6%, after retraining 91.8%),
   but edge devices often cannot retrain.
 
