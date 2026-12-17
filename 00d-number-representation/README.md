@@ -80,7 +80,7 @@ The step is $1/32$, so the worst rounding error is half a step.
 $$w \approx s \cdot q, \qquad q = \text{round}(w / s) \in \{-128, \dots, 127\}$$
 With $s = 0.02$: the weights $[0.31, -0.07, 1.2]$ become the integers $[16, -4, 60]$, i.e. $[0.32, -0.08, 1.20]$.
 Every weight is one byte, plus one shared scale. The full story (choosing $s$, zero-points, per-channel scales,
-training with quantization) is **efficient-ml chapter 02**.
+training with quantization) is **[efficient-ml chapter 02](https://github.com/gp-singh-3724/efficient-ml-learning/tree/main/02-quantization)**.
 
 ## §5 Floating point (IEEE 754)
 
