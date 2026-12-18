@@ -94,6 +94,24 @@ The two numbers look alike but are completely different courses.
 
 ---
 
+### Q: Does Karpathy's micrograd video cover the mathematics too?
+*Asked 18 Dec 2026* · [video](https://www.youtube.com/watch?v=VMj-3S1tku0)
+
+Yes, but **intuitively and one number at a time** (scalars), not with matrices. He builds the maths up from scratch:
+the derivative as "nudge the input by a tiny $h$ and see how much the output moves" $(f(x+h) - f(x))/h$; the chain rule
+as *local gradient × upstream gradient*; backprop **by hand** through a small expression graph; the derivative of
+$\tanh$ ($1 - \tanh^2$); why gradients **add up** when a value is used twice; then he automates all of it (`Value`
+class, topological sort) and checks it against PyTorch. No matrix calculus: for the matrix version
+($\delta\, a^T$, $W^T\delta$, as in `nn_from_scratch.py`), see his later video *"Building makemore Part 4: Becoming a
+Backprop Ninja"* (same playlist), where he backpropagates by hand through tensors.
+
+```mermaid
+flowchart LR
+    V1["micrograd video:<br/>scalars, chain rule,<br/>local × upstream"] --> P5["P05: my own<br/>Value class"]
+    P5 --> MY["nn_from_scratch.py:<br/>same rules as<br/>matrices (δ aᵀ, Wᵀδ)"]
+    MY --> V5["makemore Part 4:<br/>backprop through tensors"]
+```
+
 ## Neural network basics
 
 *Questions after 3Blue1Brown Chapter 1. Full answers with maths, figures and the experiment code are in the
