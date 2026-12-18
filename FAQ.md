@@ -480,6 +480,21 @@ $\begin{bmatrix}0.2&-0.4&0.1\\0.5&0.3&-0.2\end{bmatrix}\begin{bmatrix}1&0\\0.5&1
 Each column of the result is one input's $z$ **before** the bias (add $b_1 = (0.1, -0.1)$ and column 1 becomes $(0, 0.75)$, as in the worked example): a mini-batch is pushed through a layer in one multiply.
 In NumPy: `A @ B` (also `np.dot(A, B)` / `np.matmul`); `A * B` is element-wise, a different operation.
 
+### Q: Does `np.exp` take a list as its argument?
+*Asked 18 Dec 2026*
+
+It takes **a number, a list or a NumPy array of any shape**, and applies $e^x$ to **every element separately**
+(element-wise; NumPy calls such functions *ufuncs*). The result has the same shape: `np.exp([0, 1, -1])` →
+`[1, 2.718, 0.368]`. A list is converted to an array first. That is why `1 / (1 + np.exp(-z))` computes the sigmoid of
+a whole layer, or a whole mini-batch matrix, in one line: `-z`, `1 +` and `1 /` are element-wise too. `math.exp`, by
+contrast, accepts only a single number (`math.exp([0, 1])` raises `TypeError`).
+
+```mermaid
+flowchart LR
+    Z["z = [0, 0.75]"] --> E["np.exp(−z)<br/>each element separately"]
+    E --> O["[1, 0.472]"] --> S["1 / (1 + ·)"] --> A["[0.5, 0.679]<br/>= sigmoid of the layer"]
+```
+
 ## Data and behaviour
 
 ### Q: If networks are "like the brain", what corresponds to distraction? And could we train a network on "bloom scrolling" so it never learns "doom scrolling"?
