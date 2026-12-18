@@ -433,6 +433,24 @@ $0.1705 \to 0.8852$ and $L$ goes $0.3440 \to 0.0066$.
 **Notice:** the gradients shrink as they travel back ($|\delta|$: 0.83 → 0.15 → 0.04) because every sigmoid multiplies
 by at most 0.25: the *vanishing gradient* that made people switch to ReLU.
 
+### Q: Do the neurons of one hidden layer differ only by their bias, with the rest (the dot product of W and a) the same?
+*Asked 18 Dec 2026* · uses the worked example above
+
+No. They share the **same input** $a$, but each neuron has **its own row of weights** and its own bias:
+$z_j = w_j \cdot a + b_j$, where $w_j$ is row $j$ of $W$. In the worked example both neurons of hidden layer 1 see
+$x = (1, 0.5, -1)$, but h1 uses the row $(0.2, -0.4, 0.1)$ and h2 uses $(0.5, 0.3, -0.2)$.
+
+```mermaid
+flowchart LR
+    a["same input a<br/>(1, 0.5, −1)"] --> h1["h1: row (0.2, −0.4, 0.1) · a + 0.1<br/>= 0"]
+    a --> h2["h2: row (0.5, 0.3, −0.2) · a − 0.1<br/>= 0.75"]
+```
+
+The **weights** decide *what pattern* a neuron looks for (its direction); the **bias** only decides *how easily it fires*
+(its threshold). If two neurons had the same weights and differed only in bias, they would detect the same pattern at
+different thresholds. If they also had the same bias, they would be identical, get identical gradients and stay
+identical forever: this is why weights start **random** (symmetry breaking).
+
 ## Data and behaviour
 
 ### Q: If networks are "like the brain", what corresponds to distraction? And could we train a network on "bloom scrolling" so it never learns "doom scrolling"?
