@@ -455,6 +455,11 @@ identical forever: this is why weights start **random** (symmetry breaking).
 $W[j, i]$ connects input $i$ to neuron $j$, so a layer from $n$ inputs to $m$ neurons has $m \times n$ weights
 (here $2 \times 3 = 6$; in the MNIST network $16 \times 784 = 12{,}544$) plus $m$ biases.
 
+*Follow-up: so rows = neurons of the next layer, columns = neurons of the current layer?* Yes: $W^{(l)}$ has shape
+(neurons in layer $l{+}1$) × (neurons in layer $l$), so that $W a$ works: (2×3)·(3) → (2). This is the 3Blue1Brown,
+`nn_from_scratch.py` and PyTorch `nn.Linear` convention (`weight.shape == (out, in)`). Some code writes `a @ W` with
+`W` of shape (in, out), the transpose: same numbers, rows and columns swapped. Check which convention a codebase uses.
+
 ## Data and behaviour
 
 ### Q: If networks are "like the brain", what corresponds to distraction? And could we train a network on "bloom scrolling" so it never learns "doom scrolling"?
