@@ -384,6 +384,55 @@ Right: backprop guarantees very little.
 
 ---
 
+### Q: Take a network with 3 inputs and 2 hidden layers. Do the forward pass and backprop by hand, step by step.
+*Asked 18 Dec 2026* · goes with [3B1B Ch 3–4](01-3blue1brown-neural-networks/README.md) and [P03](practice/p03_backprop/exercise.py)
+
+Network 3 → 2 → 2 → 1, sigmoid hidden layers, linear output, cost $L = \tfrac12(\hat y - y)^2$, one example
+$x = (1, 0.5, -1)$, target $y = 1$. All numbers checked against PyTorch autograd (identical).
+
+```mermaid
+flowchart LR
+    x1((x1=1)) --> h1((h1)) & h2((h2))
+    x2((x2=0.5)) --> h1 & h2
+    x3((x3=-1)) --> h1 & h2
+    h1 --> g1((g1)) & g2((g2))
+    h2 --> g1 & g2
+    g1 --> o((ŷ))
+    g2 --> o
+    o --> L["L = ½(ŷ − y)²"]
+```
+
+Weights: $W_1 = \begin{bmatrix}0.2&-0.4&0.1\\0.5&0.3&-0.2\end{bmatrix}, b_1 = (0.1, -0.1)$;
+$W_2 = \begin{bmatrix}0.6&-0.5\\-0.3&0.8\end{bmatrix}, b_2 = (0, 0.1)$; $W_3 = [0.7, -0.6], b_3 = 0.2$.
+
+**Forward**
+| step | computation | result |
+|---|---|---|
+| $z_1 = W_1x + b_1$ | $0.2 - 0.2 - 0.1 + 0.1$; $0.5 + 0.15 + 0.2 - 0.1$ | $(0, 0.75)$ |
+| $a_1 = \sigma(z_1)$ | | $(0.5, 0.6792)$ |
+| $z_2 = W_2a_1 + b_2$ | $0.3 - 0.3396$; $-0.15 + 0.5434 + 0.1$ | $(-0.0396, 0.4933)$ |
+| $a_2 = \sigma(z_2)$ | | $(0.4901, 0.6209)$ |
+| $\hat y = W_3a_2 + b_3$ | $0.3431 - 0.3725 + 0.2$ | $0.1705$ |
+| $L$ | $\tfrac12(0.1705 - 1)^2$ | $0.3440$ |
+
+**Backward** (each $\delta = \partial L/\partial z$ of a layer; $\sigma' = a(1-a)$)
+| step | formula | result |
+|---|---|---|
+| output error | $\delta_3 = \hat y - y$ | $-0.8295$ |
+| layer 3 gradients | $\partial W_3 = \delta_3 a_2^T$, $\partial b_3 = \delta_3$ | $(-0.4065, -0.5150)$, $-0.8295$ |
+| send back | $W_3^T\delta_3$ | $(-0.5806, 0.4977)$ |
+| through σ | $\delta_2 = (W_3^T\delta_3)\odot a_2(1-a_2)$, σ' = (0.2499, 0.2354) | $(-0.1451, 0.1171)$ |
+| layer 2 gradients | $\partial W_2 = \delta_2 a_1^T$ | $\begin{bmatrix}-0.0725&-0.0985\\0.0586&0.0796\end{bmatrix}$, $\partial b_2 = \delta_2$ |
+| send back | $W_2^T\delta_2$ | $(-0.1222, 0.1663)$ |
+| through σ | $\delta_1 = (W_2^T\delta_2)\odot a_1(1-a_1)$, σ' = (0.25, 0.2179) | $(-0.0306, 0.0362)$ |
+| layer 1 gradients | $\partial W_1 = \delta_1 x^T$ | $\begin{bmatrix}-0.0306&-0.0153&0.0306\\0.0362&0.0181&-0.0362\end{bmatrix}$, $\partial b_1 = \delta_1$ |
+
+**One gradient-descent step** ($\eta = 0.5$, every parameter $p \leftarrow p - \eta\,\partial p$): $\hat y$ goes
+$0.1705 \to 0.8852$ and $L$ goes $0.3440 \to 0.0066$.
+
+**Notice:** the gradients shrink as they travel back ($|\delta|$: 0.83 → 0.15 → 0.04) because every sigmoid multiplies
+by at most 0.25: the *vanishing gradient* that made people switch to ReLU.
+
 ## Data and behaviour
 
 ### Q: If networks are "like the brain", what corresponds to distraction? And could we train a network on "bloom scrolling" so it never learns "doom scrolling"?
