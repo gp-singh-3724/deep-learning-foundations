@@ -112,6 +112,30 @@ flowchart LR
     MY --> V5["makemore Part 4:<br/>backprop through tensors"]
 ```
 
+### Q: What can I follow for more intuition about matrices?
+*Asked 18 Dec 2026* · goes with [00a Linear algebra recap](00a-linear-algebra-recap/README.md)
+
+In this order (intuition first, then rigour, then the deep-learning-specific part):
+1. **3Blue1Brown, *Essence of Linear Algebra*** (16 short videos): a matrix as a *transformation of space*, matrix
+   multiplication as doing one transformation after another, determinant, inverse, eigenvectors.
+   https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab
+2. **Immersive Linear Algebra** (free interactive book; drag the figures): http://immersivemath.com/ila/index.html
+3. **Gilbert Strang, MIT 18.06SC** (lectures + problem sets; the four ways to multiply matrices, rank, SVD):
+   https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/
+4. **Parr & Howard, *The Matrix Calculus You Need for Deep Learning***: why $\partial W = \delta a^T$ and $W^T\delta$
+   have the shapes they do. https://explained.ai/matrix-calculus/
+5. ***Mathematics for Machine Learning*** (Deisenroth et al., free PDF), ch. 2–5: https://mml-book.github.io/
+
+Do [P00a](practice/p00a_linear_algebra/exercise.py) alongside: writing matrix × vector and matrix × matrix by hand is
+what makes it stick.
+
+```mermaid
+flowchart LR
+    A["3B1B Essence of LA<br/>(see it)"] --> B["Immersive LA<br/>(play with it)"] --> C["Strang 18.06<br/>(rigour)"]
+    C --> D["Matrix calculus for DL<br/>(backprop shapes)"]
+    A -.-> P["P00a: write it<br/>by hand"]
+```
+
 ## Neural network basics
 
 *Questions after 3Blue1Brown Chapter 1. Full answers with maths, figures and the experiment code are in the
