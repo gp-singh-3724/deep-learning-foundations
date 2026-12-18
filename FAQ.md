@@ -476,8 +476,8 @@ flowchart LR
 
 Example: $W_1$ (2×3) times a batch of two inputs as columns (3×2):
 $\begin{bmatrix}0.2&-0.4&0.1\\0.5&0.3&-0.2\end{bmatrix}\begin{bmatrix}1&0\\0.5&1\\-1&2\end{bmatrix} =
-\begin{bmatrix}0&-0.2\\0.85&-0.1\end{bmatrix}$, e.g. entry (1, 2) $= 0.2\cdot0 + (-0.4)\cdot1 + 0.1\cdot2 = -0.2$.
-Each column of the result is one input's $z$ (before bias): a mini-batch is pushed through a layer in one multiply.
+\begin{bmatrix}-0.1&-0.2\\0.85&-0.1\end{bmatrix}$, e.g. entry (1, 2) $= 0.2\cdot0 + (-0.4)\cdot1 + 0.1\cdot2 = -0.2$.
+Each column of the result is one input's $z$ **before** the bias (add $b_1 = (0.1, -0.1)$ and column 1 becomes $(0, 0.75)$, as in the worked example): a mini-batch is pushed through a layer in one multiply.
 In NumPy: `A @ B` (also `np.dot(A, B)` / `np.matmul`); `A * B` is element-wise, a different operation.
 
 ## Data and behaviour
