@@ -460,6 +460,26 @@ $W[j, i]$ connects input $i$ to neuron $j$, so a layer from $n$ inputs to $m$ ne
 `nn_from_scratch.py` and PyTorch `nn.Linear` convention (`weight.shape == (out, in)`). Some code writes `a @ W` with
 `W` of shape (in, out), the transpose: same numbers, rows and columns swapped. Check which convention a codebase uses.
 
+### Q: How exactly do you calculate the "dot product" of a 2D matrix?
+*Asked 18 Dec 2026* · see also [linear algebra recap](00a-linear-algebra-recap/README.md)
+
+Strictly, a dot product is between two **vectors**; with matrices it is **matrix multiplication**, which is many dot
+products: **entry (row r, column c) of $AB$ = row r of $A$ · column c of $B$.** Rule: $(m\times n)(n\times p) \to (m\times p)$;
+the inner sizes must match.
+
+```mermaid
+flowchart LR
+    R["row r of A<br/>(n numbers)"] --> D(("dot product:<br/>multiply pairs, add"))
+    C["column c of B<br/>(n numbers)"] --> D
+    D --> E["one number:<br/>entry (r, c) of AB"]
+```
+
+Example: $W_1$ (2×3) times a batch of two inputs as columns (3×2):
+$\begin{bmatrix}0.2&-0.4&0.1\\0.5&0.3&-0.2\end{bmatrix}\begin{bmatrix}1&0\\0.5&1\\-1&2\end{bmatrix} =
+\begin{bmatrix}0&-0.2\\0.85&-0.1\end{bmatrix}$, e.g. entry (1, 2) $= 0.2\cdot0 + (-0.4)\cdot1 + 0.1\cdot2 = -0.2$.
+Each column of the result is one input's $z$ (before bias): a mini-batch is pushed through a layer in one multiply.
+In NumPy: `A @ B` (also `np.dot(A, B)` / `np.matmul`); `A * B` is element-wise, a different operation.
+
 ## Data and behaviour
 
 ### Q: If networks are "like the brain", what corresponds to distraction? And could we train a network on "bloom scrolling" so it never learns "doom scrolling"?
