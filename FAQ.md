@@ -451,6 +451,10 @@ The **weights** decide *what pattern* a neuron looks for (its direction); the **
 different thresholds. If they also had the same bias, they would be identical, get identical gradients and stay
 identical forever: this is why weights start **random** (symmetry breaking).
 
+*Follow-up: so each neuron has different weights from the input vector?* Yes: **every connection has its own weight**.
+$W[j, i]$ connects input $i$ to neuron $j$, so a layer from $n$ inputs to $m$ neurons has $m \times n$ weights
+(here $2 \times 3 = 6$; in the MNIST network $16 \times 784 = 12{,}544$) plus $m$ biases.
+
 ## Data and behaviour
 
 ### Q: If networks are "like the brain", what corresponds to distraction? And could we train a network on "bloom scrolling" so it never learns "doom scrolling"?
