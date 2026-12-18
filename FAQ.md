@@ -495,6 +495,35 @@ flowchart LR
     E --> O["[1, 0.472]"] --> S["1 / (1 + ·)"] --> A["[0.5, 0.679]<br/>= sigmoid of the layer"]
 ```
 
+### Q: In `backward()` of `nn_from_scratch.py`, where do the derivatives come from, and where is gradient descent called?
+*Asked 18 Dec 2026* · [code](01-3blue1brown-neural-networks/code/nn_from_scratch.py)
+
+`backward()` only **computes** the gradients; it changes nothing. The step downhill happens in `train()`:
+
+```mermaid
+flowchart LR
+    M["main()<br/>line 163"] --> T["train(): for each mini-batch"]
+    T --> B["backward(): forward pass, then<br/>dW, db (lines 97–106)"]
+    B --> G["gradient descent (lines 142–144):<br/>W -= lr·dW,  b -= lr·db"]
+    G --> T
+```
+
+Line by line, matching the hand-worked example above (same steps, three differences: the cost is $\sum(a - y)^2$
+without the ½, so its derivative is $2(a - y)$; the output layer also has a sigmoid, so $\times\,\sigma'(z)$; and a
+mini-batch of $n$ images is processed at once, so gradients are averaged with `/ n`):
+
+| line | code | meaning | worked-example step |
+|---|---|---|---|
+| 97 | `zs, acts = self.forward(X)` | keep every $z$ and $a$: backprop needs them | forward pass |
+| 100 | `delta = 2*(acts[-1]-Y) * sigmoid_prime(zs[-1])` | $\delta^{(L)} = \partial C/\partial a \cdot \partial a/\partial z$ | output error |
+| 101 | `for L in range(len(W)-1, -1, -1)` | last layer → first | going backwards |
+| 102 | `dW[L] = delta @ acts[L].T / n` | $\partial W = \delta\, a_{prev}^T$, summed over the batch, then averaged | layer gradients |
+| 103 | `db[L] = delta.mean(axis=1, keepdims=True)` | $\partial b = \delta$, averaged | |
+| 105 | `delta = (W[L].T @ delta) * sigmoid_prime(zs[L-1])` | send blame back with $W^T$, through σ' | "send back", "through σ" |
+
+(`acts[0]` is the input `X`, so `acts[L]` is the layer *feeding* `W[L]`.) `gradient_check()` proves these formulas by
+nudging single weights and measuring the cost change.
+
 ## Data and behaviour
 
 ### Q: If networks are "like the brain", what corresponds to distraction? And could we train a network on "bloom scrolling" so it never learns "doom scrolling"?
