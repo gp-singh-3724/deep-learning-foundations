@@ -8,3 +8,4 @@ practice/**/my_descent.png
 practice/**/model_weights.h
 practice/**/test_data.h
 practice/**/nn_test
+.ipynb_checkpoints/
