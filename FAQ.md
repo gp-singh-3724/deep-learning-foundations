@@ -136,6 +136,27 @@ flowchart LR
     A -.-> P["P00a: write it<br/>by hand"]
 ```
 
+### Q: Is there an Andrew Ng course for the mathematics of neural networks?
+*Asked 19 Dec 2026, while watching Karpathy video 1*
+
+```mermaid
+flowchart LR
+    K["Karpathy micrograd<br/>ONE number at a time<br/>(scalars, .grad)"] --> N["Ng, DLS Course 1, weeks 2–4<br/>the SAME maths with matrices<br/>(shapes, dW = dZ·Aᵀ/m)"]
+    N --> C["Ng, CS229 lectures 11–12<br/>the full derivation<br/>(university level)"]
+```
+
+Yes, two:
+
+| Course | What for me | Where |
+|---|---|---|
+| **Deep Learning Specialization, Course 1: "Neural Networks and Deep Learning"** (DeepLearning.AI) | The best match. Week 2: logistic regression as a tiny network, derivatives on a computation graph (the same idea as micrograd). Week 3: one hidden layer, **vectorised** forward and backprop, **matrix shapes**. Week 4: deep networks, $dW^{[l]} = \frac{1}{m} dZ^{[l]} A^{[l-1]T}$. | [Coursera](https://www.coursera.org/learn/neural-networks-deep-learning) (auditing is free); the same lecture videos are also on DeepLearning.AI's YouTube channel |
+| **Stanford CS229 (Autumn 2018)**, Lecture 11 "Introduction to Neural Networks" and Lecture 12 "Backprop & Improving Neural Networks" | The full derivation at university level, with the CS229 deep-learning notes | [Stanford Online playlist (via Class Central)](https://classcentral.com/course/youtube-stanford-cs229-machine-learning-full-course-taught-by-andrew-ng-autumn-2018-107761) |
+
+**How it fits with Karpathy:** Karpathy works with **single numbers** (each `Value` has one `.grad`), which makes the
+chain rule visible. Ng does the **same maths with whole matrices**, which is how real code (and our
+`nn_from_scratch.py`) is written, and it answers shape questions like "why is $W$ (out, in)?". Watch Ng's Course 1
+weeks 3–4 **after** Karpathy video 1, not instead of it: the scalar picture first, then the matrix version.
+
 ### Q: How do I run a Jupyter notebook (for the Karpathy videos)?
 *Asked 19 Dec 2026*
 
