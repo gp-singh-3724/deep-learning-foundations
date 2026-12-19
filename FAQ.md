@@ -149,7 +149,7 @@ Yes, two:
 
 | Course | What for me | Where |
 |---|---|---|
-| **Deep Learning Specialization, Course 1: "Neural Networks and Deep Learning"** (DeepLearning.AI) | The best match. Week 2: logistic regression as a tiny network, derivatives on a computation graph (the same idea as micrograd). Week 3: one hidden layer, **vectorised** forward and backprop, **matrix shapes**. Week 4: deep networks, $dW^{[l]} = \frac{1}{m} dZ^{[l]} A^{[l-1]T}$. | [Coursera](https://www.coursera.org/learn/neural-networks-deep-learning) (auditing is free); the same lecture videos are also on DeepLearning.AI's YouTube channel |
+| **Deep Learning Specialization, Course 1: "Neural Networks and Deep Learning"** (DeepLearning.AI) | The best match. Week 2: logistic regression as a tiny network, derivatives on a computation graph (the same idea as micrograd). Week 3: one hidden layer, **vectorised** forward and backprop, **matrix shapes**. Week 4: deep networks, $dW^{[l]} = \frac{1}{m} dZ^{[l]} A^{[l-1]T}$. | [Coursera](https://www.coursera.org/learn/neural-networks-deep-learning) (auditing is free); the lectures may also be on YouTube: search "DeepLearningAI C1W3" (not checked) |
 | **Stanford CS229 (Autumn 2018)**, Lecture 11 "Introduction to Neural Networks" and Lecture 12 "Backprop & Improving Neural Networks" | The full derivation at university level, with the CS229 deep-learning notes | [Stanford Online playlist (via Class Central)](https://classcentral.com/course/youtube-stanford-cs229-machine-learning-full-course-taught-by-andrew-ng-autumn-2018-107761) |
 
 **How it fits with Karpathy:** Karpathy works with **single numbers** (each `Value` has one `.grad`), which makes the
