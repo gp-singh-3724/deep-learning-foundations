@@ -152,6 +152,17 @@ Yes, two:
 | **Deep Learning Specialization, Course 1: "Neural Networks and Deep Learning"** (DeepLearning.AI) | The best match. Week 2: logistic regression as a tiny network, derivatives on a computation graph (the same idea as micrograd). Week 3: one hidden layer, **vectorised** forward and backprop, **matrix shapes**. Week 4: deep networks, $dW^{[l]} = \frac{1}{m} dZ^{[l]} A^{[l-1]T}$. | [Coursera](https://www.coursera.org/learn/neural-networks-deep-learning) (auditing is free); the lectures may also be on YouTube: search "DeepLearningAI C1W3" (not checked) |
 | **Stanford CS229 (Autumn 2018)**, Lecture 11 "Introduction to Neural Networks" and Lecture 12 "Backprop & Improving Neural Networks" | The full derivation at university level, with the CS229 deep-learning notes | [Stanford Online playlist (via Class Central)](https://classcentral.com/course/youtube-stanford-cs229-machine-learning-full-course-taught-by-andrew-ng-autumn-2018-107761) |
 
+**The intuition lessons specifically** (asked again: "the one where Andrew explains the mathematical intuition"):
+
+| Course | Lessons | Free at |
+|---|---|---|
+| DLS Course 1, week 2 | "Derivatives", "More Derivative Examples", "Computation Graph", ["Derivatives with a Computation Graph"](https://learn.deeplearning.ai/courses/neural-networks-deep-learning/lesson/rsymv/derivatives-with-a-computation-graph) | learn.deeplearning.ai |
+| DLS Course 1, week 3 | ["Backpropagation Intuition (Optional)"](https://learn.deeplearning.ai/courses/neural-networks-deep-learning/lesson/p8ufp/backpropagation-intuition) | learn.deeplearning.ai |
+| Machine Learning Specialization, Course 2 "Advanced Learning Algorithms", week 2 (optional) | "What is a derivative?", ["Computation graph"](https://learn.deeplearning.ai/courses/advanced-learning-algorithms/lesson/vu8v5/computation-graph), ["Larger neural network example"](https://learn.deeplearning.ai/courses/advanced-learning-algorithms/lesson/bb8yq/larger-neural-network-example) | learn.deeplearning.ai |
+
+Ng designed these to need **no calculus background**: a derivative is "nudge the input by 0.001, see how much the
+output moves", and backprop is walking a computation graph right to left. The same picture as micrograd.
+
 **How it fits with Karpathy:** Karpathy works with **single numbers** (each `Value` has one `.grad`), which makes the
 chain rule visible. Ng does the **same maths with whole matrices**, which is how real code (and our
 `nn_from_scratch.py`) is written, and it answers shape questions like "why is $W$ (out, in)?". Watch Ng's Course 1
