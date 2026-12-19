@@ -4,3 +4,7 @@ matplotlib
 numpy
 jupyterlab
 ipykernel
+graphviz
+ipywidgets
+tiktoken
+regex
