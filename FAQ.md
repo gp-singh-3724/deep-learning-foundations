@@ -157,6 +157,29 @@ chain rule visible. Ng does the **same maths with whole matrices**, which is how
 `nn_from_scratch.py`) is written, and it answers shape questions like "why is $W$ (out, in)?". Watch Ng's Course 1
 weeks 3–4 **after** Karpathy video 1, not instead of it: the scalar picture first, then the matrix version.
 
+### Q: I want the mathematical *intuition* (libraries do the calls for me). Which YouTube series builds it?
+*Asked 19 Dec 2026*
+
+```mermaid
+flowchart LR
+    C["3B1B Essence of Calculus<br/>ch 1–4: what a derivative IS,<br/>sum / product / chain rule as pictures"] --> M["Karpathy micrograd<br/>the same rules in code<br/>(.grad, local × upstream)"]
+    L["3B1B Essence of Linear Algebra<br/>matrix = transformation of space"] --> N["Ng / nn_from_scratch.py<br/>the same in matrices"]
+    S["StatQuest Neural Networks<br/>slow, numbers worked by hand"] -.-> M
+```
+
+The series is **3Blue1Brown**: intuition through animation, almost no formula-pushing.
+
+| Series | Watch | Gives the intuition for |
+|---|---|---|
+| **3Blue1Brown, *Essence of Calculus*** ([topic page](https://3blue1brown.com/topics/calculus)) | chapters 1–4, ~1.5 h. Key video: ["Visualizing the chain rule and product rule"](https://3blue1brown.com/lessons/chain-rule-and-product-rule) | what a derivative *is* (a ratio of tiny nudges), why `+` passes the gradient through unchanged, why `*` swaps the other input in, why the chain rule multiplies: exactly the rules micrograd codes |
+| **3Blue1Brown, *Essence of Linear Algebra*** | chapters 1–4 (see the matrix entry above) | why a layer is "a matrix transforming space" |
+| **3Blue1Brown, *Neural networks* ch 3–4** | already watched; rewatch ch 4 after Karpathy video 1 | backprop calculus for a whole network |
+| **StatQuest, *Neural Networks*** (Josh Starmer; [playlist](https://www.classcentral.com/course/youtube-neural-networks-45644)) | "The Chain Rule", "Gradient Descent, Step-by-Step", "Neural Networks Pt. 2: Backpropagation Main Ideas" | the slowest version: every number worked out by hand. Good when one step doesn't click |
+
+**The test of intuition** (better than more videos): before running `backward()`, say each `.grad` out loud from the
+rules alone. "`+` copies the gradient, `*` gives each input the *other* input times the gradient, `tanh` multiplies by
+$1 - t^2$." If you can, you have the intuition; the library is then just doing what you already know.
+
 ### Q: How do I run a Jupyter notebook (for the Karpathy videos)?
 *Asked 19 Dec 2026*
 
