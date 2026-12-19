@@ -613,6 +613,42 @@ mini-batch of $n$ images is processed at once, so gradients are averaged with `/
 (`acts[0]` is the input `X`, so `acts[L]` is the layer *feeding* `W[L]`.) `gradient_check()` proves these formulas by
 nudging single weights and measuring the cost change.
 
+### Q: Karpathy calls the gradient a "derivative". Can a gradient be thought of as a derivative?
+*Asked 19 Dec 2026, during Karpathy video 1 (micrograd)*
+
+```mermaid
+flowchart LR
+    D["derivative<br/>dL/dx<br/>1 input → 1 number"] --> P["partial derivative<br/>∂L/∂a<br/>many inputs: nudge ONE,<br/>hold the rest still"]
+    P --> G["gradient ∇L<br/>= all partials together<br/>(∂L/∂a, ∂L/∂b, ∂L/∂c)"]
+    G --> M["micrograd: each Value's .grad<br/>= ONE entry of the gradient<br/>= ∂(final output)/∂(this value)"]
+```
+
+**Yes. A gradient is a collection of derivatives**: one *partial* derivative for every input. Three words, one idea
+at growing size:
+
+| Word | When | What it is |
+|---|---|---|
+| **derivative** $\frac{dL}{dx}$ | $L$ depends on one number $x$ | the slope: nudge $x$ by $h$, $L$ moves by about slope × $h$ |
+| **partial derivative** $\frac{\partial L}{\partial a}$ | $L$ depends on many numbers | the same slope, nudging **only** $a$ and holding the others still |
+| **gradient** $\nabla L$ | the whole set | the vector of all partial derivatives: $\left(\frac{\partial L}{\partial a}, \frac{\partial L}{\partial b}, \dots\right)$ |
+
+**Karpathy's first example:** $d = a \cdot b + c$ with $a = 2$, $b = -3$, $c = 10$, so $d = 4$.
+
+| Nudge (h = 0.001) | $d$ becomes | Slope = change / h | By the rules |
+|---|---|---|---|
+| $a$ → 2.001 | 3.997 | **−3** | $\partial d/\partial a = b = -3$ |
+| $b$ → −2.999 | 4.002 | **2** | $\partial d/\partial b = a = 2$ |
+| $c$ → 10.001 | 4.001 | **1** | $\partial d/\partial c = 1$ |
+
+So the gradient of $d$ is $(-3,\ 2,\ 1)$. In micrograd these three numbers end up in `a.grad`, `b.grad`, `c.grad`.
+
+**Why people say "the gradient of a weight":** strictly the gradient belongs to the *loss* (it's the whole vector),
+and each `.grad` is one partial derivative of it. In practice "gradient", "derivative" and "grad" are used loosely
+for the same thing: **how much the final output changes per unit nudge of this one number.**
+
+**What the gradient means as a whole:** it points in the direction in which $L$ **increases fastest**, and its
+length says how steep that is. Gradient descent steps the opposite way: `p.data -= learning_rate * p.grad`.
+
 ## Data and behaviour
 
 ### Q: If networks are "like the brain", what corresponds to distraction? And could we train a network on "bloom scrolling" so it never learns "doom scrolling"?
