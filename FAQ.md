@@ -136,6 +136,53 @@ flowchart LR
     A -.-> P["P00a: write it<br/>by hand"]
 ```
 
+### Q: How do I run a Jupyter notebook (for the Karpathy videos)?
+*Asked 19 Dec 2026*
+
+```mermaid
+flowchart LR
+    NB["notebook .ipynb<br/>= a list of cells"] --> C1["cell 1: import math"]
+    NB --> C2["cell 2: class Value: ..."]
+    NB --> C3["cell 3: a = Value(2.0)"]
+    C1 & C2 & C3 -->|"Shift+Enter<br/>runs ONE cell"| K["kernel = one Python process<br/>(the repo's .venv)<br/>keeps every variable in memory"]
+    K -->|"output appears<br/>under the cell"| NB
+```
+
+A notebook is a file of **cells**. Each cell is run on its own, and all cells share **one running Python process**
+(the *kernel*). Variables made in one cell stay in memory for the next, which is why Karpathy can build `Value`
+step by step and inspect it after every change.
+
+**In VS Code**
+1. Open the repo folder: `File → Open Folder… → ~/Up-Skilling/deep-learning-foundations`.
+2. Create the notebook: `File → New File… → Jupyter Notebook`, save it as `02-karpathy-zero-to-hero/01-micrograd/micrograd.ipynb`.
+3. Click **Select Kernel** (top right) → **Python Environments** → the one under `.venv` (Python 3.12). Only needed once per notebook.
+4. Type in a cell, press **Shift+Enter**: it runs and moves to the next cell. Output appears under the cell.
+
+**In the browser (JupyterLab)**
+```bash
+cd ~/Up-Skilling/deep-learning-foundations
+.venv/bin/jupyter lab          # opens the browser; stop with Ctrl+C in this terminal
+```
+In the left file panel open `02-karpathy-zero-to-hero/01-micrograd/`, then **File → New → Notebook** (kernel: Python 3).
+
+**Keys worth knowing**
+
+| Key | Does |
+|---|---|
+| `Shift+Enter` | run the cell, go to the next |
+| `Ctrl+Enter` | run the cell, stay on it |
+| `Esc` then `A` / `B` | new cell above / below |
+| `Esc` then `D D` | delete the cell |
+| `Esc` then `M` / `Y` | make the cell Markdown (notes) / code |
+
+**The one trap: order and memory.** The kernel remembers what you *ran*, not what is on screen. If you edit the
+`Value` class in cell 2 but don't re-run it, cell 3 still uses the old class. When things behave strangely:
+**Restart** the kernel (toolbar), then **Run All** from the top. A notebook that works after "Restart + Run All" is
+a correct notebook.
+
+**Notebook or `.py` file?** A notebook is for exploring step by step, like the videos. Once a piece works (the
+finished `Value` class), copy it into a `.py` file you can import and test, as in the practice exercises.
+
 ## Neural network basics
 
 *Questions after 3Blue1Brown Chapter 1. Full answers with maths, figures and the experiment code are in the
