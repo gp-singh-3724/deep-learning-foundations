@@ -5,6 +5,7 @@ mathematics of backpropagation. For every topic I watch, write the maths, **run 
 **write the code myself** in the practice exercises.
 
 **[FAQ](FAQ.md)**: every deep-learning question I asked while learning, with answers and a diagram for each.  
+**[Roadmap](ROADMAP.md)**: the whole learning path in four phases, with checkboxes.  
 **[Practice](practice/README.md)**: exercises where I write the code myself (NumPy network → backprop → inference in C), each with an automatic checker.
 
 ## Roadmap

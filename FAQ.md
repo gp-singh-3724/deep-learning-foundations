@@ -389,6 +389,41 @@ apart: with **random labels** the training cost went to ~0 while test accuracy s
 learning), and when overfitting, the training cost fell while the test cost rose. Cost minimisation is the *mechanism*;
 learning is confirmed only on data the model never saw.
 
+### Q: Which dataset can I use to code logistic regression myself?
+*Asked 20 Dec 2026, during Andrew Ng's DLS Course 1, Week 2. Exercise: [P02c](practice/p02c_logistic_regression/exercise.py). The quantum version of the same model: [efficient-ml FAQ](https://github.com/gp-singh-3724/efficient-ml-learning/blob/main/FAQ.md#q-if-logistic-regression-were-implemented-in-quantum-ml-what-would-change)*
+
+```mermaid
+flowchart LR
+    X["x: one example<br/>(n_x features)"] --> Z["z = wᵀx + b"]
+    Z --> A["a = σ(z)<br/>= P(y = 1 | x)"]
+    A --> L["L = −[y log a + (1−y) log(1−a)]"]
+    L -. "chain rule: dL/dz = a − y" .-> G["dw = x (a − y)<br/>db = a − y"]
+    G -. "w ← w − α dw" .-> Z
+```
+
+**Logistic regression is one neuron**: a weighted sum, a sigmoid, and the cross-entropy cost. Gradient descent on
+it is exactly what Ng's Week 2 builds. Three datasets, in increasing size, each answering a different question:
+
+| Dataset | Examples | Features | Why this one | My solution reached |
+|---|---|---|---|---|
+| **Toy 2-D clouds** (generated) | 400 | 2 | You can **see** the model: the boundary $w^Tx + b = 0$ is a straight line | ~96% |
+| **Breast Cancer Wisconsin** (bundled with scikit-learn, no download) | 569 | 30 real measurements | A real tabular problem; teaches **standardizing** (raw features run from 0.001 to ~4,000) | ~96% |
+| **MNIST 3 vs 5** (already in `data/`) | 11,552 train | 784 pixels | The same shape as Ng's cat / non-cat: a flattened image in, one probability out. The 784 learned weights can be **drawn as an image** | ~95% |
+
+P02c has the TODOs (`sigmoid`, `standardize`, `initialize_with_zeros`, `propagate`, `optimize`, `predict`, Ng's
+names) and a checker that compares my `dw`, `db` with finite differences, trains on all three datasets, and draws
+`my_logreg.png`.
+
+**The derivation to do on paper first** (one example): with $a = \sigma(z)$ and $\sigma'(z) = a(1-a)$,
+
+$$\frac{\partial L}{\partial a} = -\frac{y}{a} + \frac{1-y}{1-a} = \frac{a-y}{a(1-a)}, \qquad
+\frac{\partial L}{\partial z} = \frac{\partial L}{\partial a}\cdot a(1-a) = a - y.$$
+
+Everything cancels: the error is simply *prediction minus label*. Since $z = w^Tx + b$, $\;\partial L/\partial w = x\,(a-y)$
+and $\partial L/\partial b = a - y$. For $m$ examples stacked as columns of $X$: $dw = \frac{1}{m}X(A-Y)^T$,
+$db = \frac{1}{m}\sum(A-Y)$. This $a - y$ is also why cross-entropy, not squared error, is paired with a sigmoid:
+with squared error an extra factor $a(1-a)$ stays, and it goes to 0 when the neuron is confidently wrong.
+
 ---
 
 ## Backpropagation

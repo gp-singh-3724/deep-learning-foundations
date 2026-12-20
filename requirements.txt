@@ -8,3 +8,4 @@ graphviz
 ipywidgets
 tiktoken
 regex
+scikit-learn

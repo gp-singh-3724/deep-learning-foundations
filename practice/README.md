@@ -17,6 +17,7 @@ Reading and watching is not enough; these exercises make me **write** every piec
 | P01 | [Neuron and layer](p01_neuron_and_layer/exercise.py) | 3B1B Ch 1 | sigmoid, one neuron, one layer as a matrix product, the full forward pass, parameter count, Xavier init | the FAQ's weighted-vote example gives 0.4378; 13,002 parameters; neurons start different |
 | P02 | [Cost and gradient descent](p02_cost_and_gradient_descent/exercise.py) | 3B1B Ch 2 | one-hot targets, the cost function, a numerical gradient, gradient descent | descent reaches the minimum; draws **my** descent path for a good and a too-large learning rate |
 | P02b | [Feel the slowness](p02_cost_and_gradient_descent/feel_the_slowness.py) | 3B1B Ch 2→3 | (given) uses my P02 code on the real network | one numerical gradient ≈ 28 s, so training would take ~38 h |
+| P02c | [Logistic regression](p02c_logistic_regression/exercise.py) | Andrew Ng DLS C1 Week 2 | sigmoid (overflow-safe), standardize, `propagate` (cost, **dw, db derived on paper**), gradient descent, predict | dw, db match finite differences; ≥ 92% toy 2-D, ≥ 93% breast cancer, ≥ 94% MNIST 3 vs 5; draws my boundary and my 784 weights as an image |
 | P03 | [Backpropagation](p03_backprop/exercise.py) | 3B1B Ch 3–4 | batch forward, **backprop**, mini-batch SGD | gradients match finite differences; **≥ 90% on MNIST**; saves my network |
 | P03b | [Convolution from scratch](p03b_convolution/exercise.py) | CNN basics (01b) | output size, conv (channels, stride, padding), max-pool, params and MACs, im2col, **conv backward**, depthwise-separable ratio | every result matches PyTorch, including all three gradients |
 | P04 | [Inference in C](p04_inference_in_c/README.md) | embedded | the network in C: no malloc, fixed buffers | C output = Python output (to 1e-4); reports µs per inference, Flash and RAM |
@@ -30,6 +31,7 @@ Reading and watching is not enough; these exercises make me **write** every piec
 .venv/bin/python practice/p01_neuron_and_layer/check.py
 .venv/bin/python practice/p02_cost_and_gradient_descent/check.py
 .venv/bin/python practice/p02_cost_and_gradient_descent/feel_the_slowness.py
+.venv/bin/python practice/p02c_logistic_regression/check.py
 .venv/bin/python practice/p03_backprop/check.py
 .venv/bin/python practice/p03b_convolution/check.py
 .venv/bin/python practice/p04_inference_in_c/export_weights.py && make -C practice/p04_inference_in_c run
@@ -47,6 +49,7 @@ quantization in C.
 - [ ] P00d
 - [ ] P01
 - [ ] P02 (+ P02b)
+- [ ] P02c
 - [ ] P03
 - [ ] P03b
 - [ ] P04
