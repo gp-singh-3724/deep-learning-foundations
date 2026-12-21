@@ -191,6 +191,38 @@ The series is **3Blue1Brown**: intuition through animation, almost no formula-pu
 rules alone. "`+` copies the gradient, `*` gives each input the *other* input times the gradient, `tanh` multiplies by
 $1 - t^2$." If you can, you have the intuition; the library is then just doing what you already know.
 
+### Q: I have *Deep Learning* (Goodfellow et al.) and *The Elements of Statistical Learning* (Hastie et al.) in print. Does that change the strategy?
+*Asked 21 Dec 2026*
+
+```mermaid
+flowchart LR
+    GF1["Goodfellow ch 2–4<br/>linear algebra, probability,<br/>numerical computation"] --> S0["S0 Maths"]
+    ESL["ESL 3.2, 4.4, 7.3,<br/>12.1–12.3, 14.5<br/>(second pass)"] --> S12["S1–S2 Classical ML<br/>for quantum ML"]
+    C["CS229 notes<br/>(first pass)"] --> S12
+    GF2["Goodfellow ch 6<br/>(6.5 backprop)"] --> S3["S3 Neural nets"]
+    GF3["Goodfellow ch 7, 8, 9, 11<br/>replaces DLS Course 2"] --> S4["S4 Depth and CNNs"]
+    K["Karpathy 7<br/>(book predates transformers)"] --> S4
+```
+
+Yes, a little: they become the **maths texts**, but they slot into the plan rather than replacing it. Read the
+chapter right before the exercise that uses it, never cover to cover.
+
+| Book | What it is | Where it goes |
+|---|---|---|
+| **Goodfellow, Bengio, Courville, *Deep Learning*** (2016; free at [deeplearningbook.org](https://www.deeplearningbook.org)) | Part I is the best compact maths-for-DL text there is. Part II is rigorous on backprop, regularisation and optimisation. | **Ch 2–4 now** (linear algebra, probability and information theory, numerical computation), then ch 6 (backprop) in S3, ch 7–9 and 11 in S4. Ch 7–8 replace Ng's DLS Course 2: same topics, fuller derivations. |
+| **Hastie, Tibshirani, Friedman, *The Elements of Statistical Learning*** (2nd ed.; free at [the authors' page](https://hastie.su.domains/ElemStatLearn/)) | Statistical depth on the classical methods. Dense: it assumes you met the idea once already. | A **second pass** after the CS229 notes, only for the topics quantum ML compares against: 3.2 least squares, 4.4 logistic regression, 7.1–7.3 bias-variance, 12.1–12.3 SVMs and kernels, 14.5.1 PCA. |
+
+**Order for each topic:** CS229 notes (short, derivation-led) → the book section → your exercise. CS229 first because ESL
+reads much faster once the idea is familiar.
+
+**What the books don't change:**
+- **Exercises stay the core.** A chapter read without its P-exercise fades in weeks.
+- **Transformers still come from Karpathy 7.** Goodfellow was written in 2016, before attention took over.
+- **Off this path:** Goodfellow Part III, and ESL's trees, boosting and graphical models.
+
+**How to read them for depth:** redo every derivation on paper before reading the book's version, and check one result
+numerically in NumPy per section.
+
 ### Q: How do I run a Jupyter notebook (for the Karpathy videos)?
 *Asked 19 Dec 2026*
 

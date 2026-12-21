@@ -35,10 +35,13 @@ flowchart LR
 
 Do these in order:
 
-- [ ] **1.** *Learn + build* · 00a linear algebra recap + P00a
-- [ ] **2.** *Learn + build* · 00b calculus recap + P00b
-- [ ] **3.** *Learn + build* · 00c probability recap + P00c
-- [ ] **4.** *Learn + build* · 00d number representation + P00d
+- [ ] ⏳ **1.** *Read* · [Goodfellow ch 2 Linear Algebra (2.1–2.8 eigen and SVD, 2.12 PCA derived)](https://www.deeplearningbook.org)
+- [ ] **2.** *Learn + build* · 00a linear algebra recap + P00a
+- [ ] **3.** *Learn + build* · 00b calculus recap + P00b
+- [ ] **4.** *Read* · [Goodfellow ch 4 Numerical Computation (overflow, gradient, Jacobian, Hessian, KKT)](https://www.deeplearningbook.org)
+- [ ] **5.** *Read* · [Goodfellow ch 3 Probability and Information Theory (3.13: entropy, KL, cross-entropy)](https://www.deeplearningbook.org)
+- [ ] **6.** *Learn + build* · 00c probability recap + P00c
+- [ ] **7.** *Learn + build* · 00d number representation + P00d
 
 **Done when:** Every P00 checker passes.
 
@@ -55,10 +58,12 @@ Do these in order:
 
 - [ ] **1.** *Learn* · [CS229 notes: linear regression (LMS, gradient descent, normal equations, probabilistic view)](https://cs229.stanford.edu/main_notes.pdf)
 - [ ] **2.** *Learn* · [CS229 (Autumn 2018): the linear regression and logistic regression lectures](https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU)
-- [ ] **3.** *Build* · P02 cost and gradient descent
-- [ ] ⏳ **4.** *Learn* · [Ng DLS Course 1 week 2: logistic regression as a neural network](https://www.coursera.org/learn/neural-networks-deep-learning)
-- [ ] **5.** *Learn* · [CS229 notes: classification and logistic regression](https://cs229.stanford.edu/main_notes.pdf)
-- [ ] ▶ **6.** *Build* · P02c logistic regression (toy 2-D, breast cancer, MNIST 3 vs 5)
+- [ ] **3.** *Read* · [ESL 3.1–3.2 least squares (deeper second pass)](https://hastie.su.domains/ElemStatLearn/)
+- [ ] **4.** *Build* · P02 cost and gradient descent
+- [ ] ⏳ **5.** *Learn* · [Ng DLS Course 1 week 2: logistic regression as a neural network](https://www.coursera.org/learn/neural-networks-deep-learning)
+- [ ] **6.** *Learn* · [CS229 notes: classification and logistic regression](https://cs229.stanford.edu/main_notes.pdf)
+- [ ] **7.** *Read* · [ESL 4.4 logistic regression (Newton / IRLS) + Goodfellow 5.5 maximum likelihood](https://hastie.su.domains/ElemStatLearn/)
+- [ ] ▶ **8.** *Build* · P02c logistic regression (toy 2-D, breast cancer, MNIST 3 vs 5)
 
 **Done when:** I can derive dJ/dz = a − y on paper, and my P02c passes on all three datasets.
 
@@ -75,28 +80,31 @@ Do these in order:
 
 - [ ] **1.** *Week 1 · Maths first* · 00e complex linear algebra for quantum + P00e: complex numbers, conjugate transpose, inner products, Hermitian and unitary matrices, tensor products, trace (to be written before S2)
 - [ ] **2.** *Week 1 · ML first* · [CS229 notes: principal components analysis (StatQuest PCA for intuition first)](https://cs229.stanford.edu/main_notes.pdf)
-- [ ] **3.** *Week 1 · ML first* · M01 PCA via SVD in NumPy: breast cancer's 30 features into 2–4 (one per qubit)
-- [ ] **4.** *Week 1 · Quantum* · [IBM Quantum Learning, Basics of Quantum Information (Watrous)](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information)
-- [ ] **5.** *Week 1 · Quantum* · [Watrous textbook, Understanding Quantum Information and Computation, Unit I](https://arxiv.org/abs/2507.11536)
-- [ ] **6.** *Week 1 · Quantum* · [Nielsen & Chuang 1.1–1.3, 2.1–2.2 and 4.1–4.3 (paid book)](https://www.cambridge.org/9781107002173)
-- [ ] **7.** *Week 1 · Quantum* · [PennyLane Codebook: introduction modules](https://pennylane.ai/codebook)
-- [ ] **8.** *Week 1 · Quantum* · Q01 my own state-vector simulator in NumPy (Bell state: only 00 or 11, 50/50)
-- [ ] **9.** *Week 1 · ML first* · [CS229 notes: generalization (bias/variance) and regularization and model selection](https://cs229.stanford.edu/main_notes.pdf)
-- [ ] **10.** *Week 1 · ML first* · M02 L2 regularisation and a validation split for my P02c; learning curves
-- [ ] **11.** *Week 2 · Quantum* · [PennyLane demo: Variational classifier](https://pennylane.ai/demos/tutorial_variational_classifier)
-- [ ] **12.** *Week 2 · Quantum* · [PennyLane demo: Quantum gradients with backpropagation (parameter shift)](https://pennylane.ai/demos/tutorial_backprop)
-- [ ] **13.** *Week 2 · Quantum* · [Schuld & Petruccione, Machine Learning with Quantum Computers: encoding, variational circuits, kernels (paid book)](https://doi.org/10.1007/978-3-030-83098-4)
-- [ ] **14.** *Week 2 · Quantum* · Q02 parameter-shift rule, derived and checked against finite differences
-- [ ] **15.** *Week 2 · Quantum* · Q03 quantum classifier on the P02c toy data: my simulator, then PennyLane, same numbers
-- [ ] **16.** *Week 2 · ML first* · [CS229 notes: kernel methods and support vector machines](https://cs229.stanford.edu/main_notes.pdf)
-- [ ] **17.** *Week 2 · ML first* · [CS229 (Autumn 2018): the SVM and kernels lectures](https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU)
-- [ ] **18.** *Week 2 · ML first* · M03 classical SVM (RBF kernel) on breast cancer: the fair baseline for a quantum kernel
-- [ ] **19.** *Week 2 · Quantum* · [PennyLane demo: Kernel-based training of quantum models with scikit-learn](https://pennylane.ai/demos/tutorial_kernel_based_training)
-- [ ] **20.** *Week 2 · Quantum* · [Read: Schuld 2021, Supervised quantum ML models are kernel methods](https://arxiv.org/abs/2101.11020)
-- [ ] **21.** *Week 2 · Quantum* · [Read: Cerezo et al. 2021, Variational Quantum Algorithms](https://arxiv.org/abs/2012.09265)
-- [ ] **22.** *Week 2 · Quantum* · [Read: McClean et al. 2018, Barren plateaus](https://arxiv.org/abs/1803.11173)
-- [ ] **23.** *Week 2 · Quantum* · Q04 breast cancer: quantum classifier vs my P02c and M03 (accuracy, parameters, shots, cost) + barren plateaus as qubits grow
-- [ ] **24.** *Deliverable* · One-page write-up: where quantum helps ML, where it doesn't, where it meets edge AI
+- [ ] **3.** *Week 1 · ML first* · [ESL 14.5.1 principal components (second pass)](https://hastie.su.domains/ElemStatLearn/)
+- [ ] **4.** *Week 1 · ML first* · M01 PCA via SVD in NumPy: breast cancer's 30 features into 2–4 (one per qubit)
+- [ ] **5.** *Week 1 · Quantum* · [IBM Quantum Learning, Basics of Quantum Information (Watrous)](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information)
+- [ ] **6.** *Week 1 · Quantum* · [Watrous textbook, Understanding Quantum Information and Computation, Unit I](https://arxiv.org/abs/2507.11536)
+- [ ] **7.** *Week 1 · Quantum* · [Nielsen & Chuang 1.1–1.3, 2.1–2.2 and 4.1–4.3 (paid book)](https://www.cambridge.org/9781107002173)
+- [ ] **8.** *Week 1 · Quantum* · [PennyLane Codebook: introduction modules](https://pennylane.ai/codebook)
+- [ ] **9.** *Week 1 · Quantum* · Q01 my own state-vector simulator in NumPy (Bell state: only 00 or 11, 50/50)
+- [ ] **10.** *Week 1 · ML first* · [CS229 notes: generalization (bias/variance) and regularization and model selection](https://cs229.stanford.edu/main_notes.pdf)
+- [ ] **11.** *Week 1 · ML first* · [ESL 7.1–7.3 bias-variance and 3.4.1 ridge, or Goodfellow ch 5.2–5.4 if short of time](https://hastie.su.domains/ElemStatLearn/)
+- [ ] **12.** *Week 1 · ML first* · M02 L2 regularisation and a validation split for my P02c; learning curves
+- [ ] **13.** *Week 2 · Quantum* · [PennyLane demo: Variational classifier](https://pennylane.ai/demos/tutorial_variational_classifier)
+- [ ] **14.** *Week 2 · Quantum* · [PennyLane demo: Quantum gradients with backpropagation (parameter shift)](https://pennylane.ai/demos/tutorial_backprop)
+- [ ] **15.** *Week 2 · Quantum* · [Schuld & Petruccione, Machine Learning with Quantum Computers: encoding, variational circuits, kernels (paid book)](https://doi.org/10.1007/978-3-030-83098-4)
+- [ ] **16.** *Week 2 · Quantum* · Q02 parameter-shift rule, derived and checked against finite differences
+- [ ] **17.** *Week 2 · Quantum* · Q03 quantum classifier on the P02c toy data: my simulator, then PennyLane, same numbers
+- [ ] **18.** *Week 2 · ML first* · [CS229 notes: kernel methods and support vector machines](https://cs229.stanford.edu/main_notes.pdf)
+- [ ] **19.** *Week 2 · ML first* · [CS229 (Autumn 2018): the SVM and kernels lectures](https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU)
+- [ ] **20.** *Week 2 · ML first* · [ESL 12.1–12.3 support vector classifiers and kernels (second pass)](https://hastie.su.domains/ElemStatLearn/)
+- [ ] **21.** *Week 2 · ML first* · M03 classical SVM (RBF kernel) on breast cancer: the fair baseline for a quantum kernel
+- [ ] **22.** *Week 2 · Quantum* · [PennyLane demo: Kernel-based training of quantum models with scikit-learn](https://pennylane.ai/demos/tutorial_kernel_based_training)
+- [ ] **23.** *Week 2 · Quantum* · [Read: Schuld 2021, Supervised quantum ML models are kernel methods](https://arxiv.org/abs/2101.11020)
+- [ ] **24.** *Week 2 · Quantum* · [Read: Cerezo et al. 2021, Variational Quantum Algorithms](https://arxiv.org/abs/2012.09265)
+- [ ] **25.** *Week 2 · Quantum* · [Read: McClean et al. 2018, Barren plateaus](https://arxiv.org/abs/1803.11173)
+- [ ] **26.** *Week 2 · Quantum* · Q04 breast cancer: quantum classifier vs my P02c and M03 (accuracy, parameters, shots, cost) + barren plateaus as qubits grow
+- [ ] **27.** *Deliverable* · One-page write-up: where quantum helps ML, where it doesn't, where it meets edge AI
 
 **Done when:** My own simulator and quantum classifier are measured against my P02c and a classical SVM, and the one-page write-up is done.
 
@@ -114,13 +122,14 @@ Do these in order:
 - [ ] **1.** *Learn* · [Ng DLS Course 1 weeks 3–4: shallow and deep networks](https://www.coursera.org/learn/neural-networks-deep-learning)
 - [ ] **2.** *Build* · P01 neuron and layer
 - [ ] **3.** *Learn* · [CS229 notes (deep learning chapter) + lectures 11–12: derive backprop for one layer on paper](https://cs229.stanford.edu/main_notes.pdf)
-- [ ] **4.** *Build* · P03 backprop by hand (≥ 90% on MNIST)
-- [ ] **5.** *Build* · P05 my own autograd engine
-- [ ] ⏳ **6.** *Learn* · [Karpathy video 1: micrograd (started; resume here)](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
-- [ ] **7.** *Learn* · [Karpathy videos 2–3: makemore (bigram, MLP)](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
-- [x] **8.** *Board* · ESP32 step 0: toolchain installed, hello_world flashed (2026-12-19)
-- [ ] **9.** *Board* · ESP32 steps 1–4: my own hello, RGB LED, BOOT button, esp_timer
-- [ ] **10.** *Board* · P04 my trained network, inference in C, on the ESP32
+- [ ] **4.** *Read* · [Goodfellow ch 6 Deep Feedforward Networks (6.5 back-propagation, read slowly)](https://www.deeplearningbook.org)
+- [ ] **5.** *Build* · P03 backprop by hand (≥ 90% on MNIST)
+- [ ] **6.** *Build* · P05 my own autograd engine
+- [ ] ⏳ **7.** *Learn* · [Karpathy video 1: micrograd (started; resume here)](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
+- [ ] **8.** *Learn* · [Karpathy videos 2–3: makemore (bigram, MLP)](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
+- [x] **9.** *Board* · ESP32 step 0: toolchain installed, hello_world flashed (2026-12-19)
+- [ ] **10.** *Board* · ESP32 steps 1–4: my own hello, RGB LED, BOOT button, esp_timer
+- [ ] **11.** *Board* · P04 my trained network, inference in C, on the ESP32
 
 **Done when:** I can derive ∂L/∂W for one layer on paper, check it numerically, and run my own C network on the ESP32.
 
@@ -137,12 +146,14 @@ Do these in order:
 
 - [ ] **1.** *Learn* · [Karpathy video 4: activations, gradients, BatchNorm](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
 - [ ] **2.** *Learn* · [Karpathy video 5: backprop ninja (the deepest maths in the course)](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
-- [ ] **3.** *Learn* · [Ng DLS Course 2 (selected): initialisation, optimisers, BatchNorm, regularisation](https://www.coursera.org/learn/deep-neural-network)
-- [ ] **4.** *Build* · P06 controlled experiments: learning rate, width, initialisation, one change at a time
-- [ ] **5.** *Learn* · 01b CNN basics: convolution, channels, pooling, receptive field
-- [ ] **6.** *Build* · P03b convolution from scratch
-- [ ] **7.** *Learn* · [Karpathy video 6: WaveNet (deeper nets, how layers stack)](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
-- [ ] **8.** *Learn* · [Karpathy video 7: build GPT (attention and transformers)](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
+- [ ] **3.** *Read* · [Goodfellow ch 8 Optimization (8.3–8.5 SGD, momentum, init, Adam; 8.7.1 BatchNorm) and ch 7 Regularization (7.1, 7.8, 7.12)](https://www.deeplearningbook.org)
+- [ ] **4.** *Read* · [Goodfellow ch 11 Practical Methodology (how to run experiments)](https://www.deeplearningbook.org)
+- [ ] **5.** *Build* · P06 controlled experiments: learning rate, width, initialisation, one change at a time
+- [ ] **6.** *Learn* · 01b CNN basics: convolution, channels, pooling, receptive field
+- [ ] **7.** *Read* · [Goodfellow ch 9 Convolutional Networks](https://www.deeplearningbook.org)
+- [ ] **8.** *Build* · P03b convolution from scratch
+- [ ] **9.** *Learn* · [Karpathy video 6: WaveNet (deeper nets, how layers stack)](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
+- [ ] **10.** *Learn* · [Karpathy video 7: build GPT (attention and transformers)](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ)
 
 **Done when:** My own CNN and a small GPT train well, and I can back each training choice with an experiment.
 
@@ -231,5 +242,8 @@ Do these in order:
 ## Deliberately skipped
 - Andrew Ng DLS Courses 3–5 in full: dip in only where needed.
 - Andrew Ng's beginner Machine Learning Specialization: CS229 covers the same topics with full derivations.
+- Goodfellow Part III and ch 10, 12: off this path (the book predates transformers, so Karpathy 7 covers those).
+- ESL chapters on trees, boosting, ensembles, graphical models: off this path.
+- Ng DLS Course 2: Goodfellow ch 7–8 cover it with fuller derivations.
 - CS231n end to end: a reference, not a course to finish.
 - Chasing new frameworks: this path is for depth, not breadth.
