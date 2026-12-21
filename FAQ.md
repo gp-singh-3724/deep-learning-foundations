@@ -348,6 +348,23 @@ When you mean a dot product, use `@`, and assert the shape you expect.
 **The quantum version:** for complex vectors, the inner product conjugates the first one: ⟨u|v⟩ = Σ uᵢ* vᵢ, so that
 ⟨v|v⟩ = ‖v‖² is real and non-negative. In NumPy that's `np.vdot(u, v)`. Covered in 00e.
 
+**Worked example with symbols** (asked next): A = [[a1, b1, c1], [a2, b2, c2], [a3, b3, c3]],
+B = [[x1, y1, z1], [x2, y2, z2], [x3, y3, z3]].
+
+```
+A ⊙ B = | a1·x1  b1·y1  c1·z1 |        each cell times the cell in the same place
+        | a2·x2  b2·y2  c2·z2 |
+        | a3·x3  b3·y3  c3·z3 |
+
+A @ B = | a1x1+b1x2+c1x3   a1y1+b1y2+c1y3   a1z1+b1z2+c1z3 |    entry (i, j) = row i of A · column j of B
+        | a2x1+b2x2+c2x3   a2y1+b2y2+c2y3   a2z1+b2z2+c2z3 |
+        | a3x1+b3x2+c3x3   a3y1+b3y2+c3y3   a3z1+b3z2+c3z3 |
+```
+
+Each entry of A ⊙ B is **one** product; each entry of A @ B is a **sum of three** (n multiplications per entry, so
+n³ = 27 in all, versus 9 for ⊙). A third product, the **Frobenius inner product** ⟨A, B⟩ = Σ (A ⊙ B) = a1x1 + b1y1 + … + c3z3,
+treats the matrices as two 9-long vectors and gives one number. It equals trace(AᵀB). Checked with SymPy.
+
 ---
 
 ## Neural network basics
