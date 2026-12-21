@@ -34,32 +34,44 @@ hardware**. From Phase 3 on, one small research question is always running.
 
 ---
 
-## Quantum ML block: 3 weeks (24 Dec → 13 Jan)
+## Quantum ML block + ML revision: 3 weeks (24 Dec → 13 Jan)
 
-Starts once P02c is done, because the quantum classifier is compared with my own logistic regression. Same method:
-intuition → derivation → my own code → measured.
+Starts once P02c is done, because the quantum classifier is compared with my own logistic regression. Classical ML
+is revised alongside (about 4 h a week), each week picking the ML topic that the quantum week needs.
+Same method: intuition → derivation → my own code → measured.
 
 **Week 1: quantum computing as linear algebra**
-- [ ] IBM Quantum Learning, *Basics of Quantum Information* (Watrous): single systems, multiple systems, measurement
-- [ ] PennyLane Codebook: intro modules
-- [ ] Nielsen & Chuang 1.1–1.3 and 2.1–2.2 (reference)
+- [ ] [IBM Quantum Learning, *Basics of Quantum Information*](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information) (Watrous): single systems, multiple systems, measurement
+- [ ] Free companion textbook: [Watrous, *Understanding Quantum Information and Computation*](https://arxiv.org/abs/2507.11536), Unit I
+- [ ] [PennyLane Codebook](https://pennylane.ai/codebook): introduction modules
+- [ ] [Nielsen & Chuang](https://www.cambridge.org/9781107002173) 1.1–1.3 and 2.1–2.2 (reference; paid book)
 - [ ] Q01 my own state-vector simulator in NumPy (Bell state: only 00 or 11, 50/50)
+- [ ] *ML revision:* [Ng, Machine Learning Specialization](https://www.coursera.org/specializations/machine-learning-introduction), Course 1 weeks 1–2: linear regression, cost, gradient descent, feature scaling
+- [ ] *ML revision:* [StatQuest, PCA step-by-step](https://www.youtube.com/watch?v=FgakZw6K1QQ)
+- [ ] M01 PCA via SVD in NumPy: squeeze breast cancer's 30 features into 2–4 (one per qubit, used in Q04)
 
 **Week 2: variational circuits**
-- [ ] PennyLane demos: *Variational classifier*, *Quantum gradients* (parameter shift)
-- [ ] Schuld & Petruccione, *Machine Learning with Quantum Computers*: encoding and variational circuits
+- [ ] PennyLane demo: [Variational classifier](https://pennylane.ai/demos/tutorial_variational_classifier)
+- [ ] PennyLane demo: [Quantum gradients with backpropagation](https://pennylane.ai/demos/tutorial_backprop) (parameter shift)
+- [ ] [Schuld & Petruccione, *Machine Learning with Quantum Computers*](https://doi.org/10.1007/978-3-030-83098-4): encoding and variational circuits (paid book)
 - [ ] Q02 parameter-shift rule, derived and checked against finite differences
 - [ ] Q03 quantum classifier on the P02c toy data: my simulator first, then PennyLane, same numbers
+- [ ] *ML revision:* Ng MLS Course 1 week 3 (overfitting, regularisation) and Course 2 week 3 (bias/variance, train/validation/test)
+- [ ] M02 add L2 regularisation and a validation split to my P02c; draw learning curves
 
 **Week 3: the research view**
-- [ ] Cerezo et al. 2021, *Variational Quantum Algorithms* (review)
-- [ ] Schuld 2021, *Supervised quantum ML models are kernel methods*
-- [ ] McClean et al. 2018, *Barren plateaus*
-- [ ] Novikov et al. 2015, *Tensorizing Neural Networks* (the bridge to edge AI, idea I7)
-- [ ] Q04 breast cancer: quantum classifier vs my P02c (accuracy, parameters, shots, cost), and barren plateaus as qubits grow
+- [ ] [Cerezo et al. 2021, *Variational Quantum Algorithms*](https://arxiv.org/abs/2012.09265) (review)
+- [ ] [Schuld 2021, *Supervised quantum ML models are kernel methods*](https://arxiv.org/abs/2101.11020)
+- [ ] [McClean et al. 2018, *Barren plateaus*](https://arxiv.org/abs/1803.11173)
+- [ ] [Novikov et al. 2015, *Tensorizing Neural Networks*](https://arxiv.org/abs/1509.06569) (the bridge to edge AI, idea I7)
+- [ ] PennyLane demo: [Kernel-based training of quantum models with scikit-learn](https://pennylane.ai/demos/tutorial_kernel_based_training)
+- [ ] *ML revision:* [CS229 (Autumn 2018)](https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU), the SVM and kernels lectures, with their notes
+- [ ] *ML revision:* [scikit-learn user guide: Support Vector Machines](https://scikit-learn.org/stable/modules/svm.html)
+- [ ] M03 classical SVM (RBF kernel) on breast cancer: the fair baseline for a quantum kernel
+- [ ] Q04 breast cancer: quantum classifier vs my P02c and M03 (accuracy, parameters, shots, cost), and barren plateaus as qubits grow
 - [ ] One-page write-up: where quantum helps ML, where it doesn't, and where it meets edge AI
 
-**Done when:** my own simulator and classifier are measured against my P02c, and the write-up is done.
+**Done when:** my own simulator and classifier are measured against my P02c and a classical SVM, and the write-up is done.
 
 ---
 
