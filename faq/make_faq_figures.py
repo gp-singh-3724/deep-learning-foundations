@@ -5,6 +5,7 @@
   faq/figures/symmetric.png        when A equals its transpose, and what that buys you
   faq/figures/dot_vs_elementwise.png  dot product vs element-wise product, and the broadcasting trap
   faq/figures/inverse.png          invertible, singular and nearly singular maps
+  faq/figures/why_eigen.png        eigenvectors in PCA, eigenvalues setting the learning-rate limit
 
 Run from the repo root:  .venv/bin/python faq/make_faq_figures.py
 """
@@ -171,9 +172,41 @@ def inverse():
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "inverse.png"), dpi=130); plt.close(fig)
 
 
+def why_eigen():
+    """Two places eigen-things decide what happens: PCA directions, and the largest learning rate that works."""
+    rng = np.random.default_rng(0)
+    X = rng.multivariate_normal([0, 0], [[3, 1.6], [1.6, 1.2]], 400)
+    C = np.cov(X.T); lam, V = np.linalg.eigh(C)
+    fig, ax = plt.subplots(1, 2, figsize=(13, 5.2))
+    a = ax[0]
+    a.scatter(*X.T, s=6, alpha=0.4, color="grey")
+    for k, c in zip([1, 0], ["tab:red", "tab:green"]):
+        v = V[:, k] * 2 * np.sqrt(lam[k])
+        a.annotate("", v, (0, 0), arrowprops=dict(arrowstyle="-|>", color=c, lw=3))
+        a.text(*(v * 1.1 + np.array([0.1, 0.1])), f"eigenvector {2 - k}\nλ = {lam[k]:.2f} (variance)", color=c, fontsize=10)
+    a.set_aspect("equal"); a.grid(alpha=0.3); a.set_xlim(-6, 6); a.set_ylim(-4.5, 4.5)
+    a.set_title(f"PCA: eigenvectors of the covariance = main directions\nkeep eigenvector 1 → {lam[1] / lam.sum():.0%} of the variance in 1 number")
+    a = ax[1]
+    H = np.diag([1.0, 10.0])
+    w1, w2 = np.meshgrid(np.linspace(-3, 3, 200), np.linspace(-2, 2, 200))
+    a.contour(w1, w2, 0.5 * (w1 ** 2 + 10 * w2 ** 2), levels=15, cmap="Greys", linewidths=0.8)
+    for lr, c in [(0.15, "tab:blue"), (0.21, "tab:red")]:
+        w = np.array([-2.8, 0.25]); path = [w.copy()]
+        for _ in range(12):
+            w = w - lr * H @ w; path.append(w.copy())
+        path = np.array(path)
+        a.plot(*path.T, "o-", color=c, ms=4, lw=1.5,
+               label=f"lr = {lr}: {'converges' if lr * 10 < 2 else 'diverges'} (1 − lr·λmax = {1 - lr * 10:+.1f})")
+    a.set_xlim(-3, 3); a.set_ylim(-2, 2); a.grid(alpha=0.3); a.legend(loc="lower right", fontsize=9)
+    a.set_xlabel("w₁ (Hessian eigenvalue 1)"); a.set_ylabel("w₂ (Hessian eigenvalue 10)")
+    a.set_title("Gradient descent: the largest Hessian eigenvalue\nsets the learning-rate limit, lr < 2/λmax = 0.2")
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "why_eigen.png"), dpi=130); plt.close(fig)
+
+
 if __name__ == "__main__":
     weighted_vote()
     knobs_gradient()
     symmetric()
     dot_vs_elementwise()
     inverse()
+    why_eigen()

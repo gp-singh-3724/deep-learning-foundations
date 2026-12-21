@@ -478,6 +478,69 @@ If one fails, A is **singular** and has no inverse. When it exists, it is unique
 accurate than `np.linalg.inv(A) @ b`. Use `inv` when you really need the matrix, `pinv` for non-square or singular cases,
 and `np.linalg.cond(A)` to see whether the answer can be trusted.
 
+### Q: Why and how are the inverse, determinant, eigenvectors and eigenvalues important for us?
+*Asked 21 Dec 2026* · Goodfellow *Deep Learning* §2.3, 2.7–2.12, 4.3 · [00a linear algebra recap](00a-linear-algebra-recap/README.md)
+
+![why eigen-things matter](faq/figures/why_eigen.png)
+
+```mermaid
+flowchart LR
+    INV["Inverse"] --> I1["S1 linear regression:<br/>θ = (XᵀX)⁻¹Xᵀy"]
+    INV --> I2["S5 GPTQ / Optimal Brain Surgeon:<br/>inverse Hessian"]
+    INV --> I3["S2, S6 quantum gates:<br/>U⁻¹ = U†"]
+    DET["Determinant"] --> D1["is it invertible? (det ≠ 0)<br/>volume scaling, Gaussian density"]
+    EIG["Eigenvalues /<br/>eigenvectors"] --> E1["S2 PCA:<br/>features → qubits"]
+    EIG --> E2["S1–S4 training:<br/>learning-rate limit, conditioning"]
+    EIG --> E3["S3–S4 exploding /<br/>vanishing gradients"]
+    EIG --> E4["S2 measurement outcomes,<br/>S6 QEC syndromes"]
+    SVD["SVD (eigen for any matrix)"] --> S1["S5 low-rank compression,<br/>S7 tensor trains"]
+```
+
+**Short answer:** you will rarely compute them by hand, but they explain *why* things work or break: why PCA
+finds the right axes, why training diverges, why a matrix can be compressed, and what a quantum measurement returns.
+
+**Inverse: undoing a linear map**
+- **Linear regression (S1):** the closed-form answer is θ = (XᵀX)⁻¹Xᵀy (the normal equations, CS229).
+- **Ridge regression (S2):** θ = (XᵀX + λI)⁻¹Xᵀy. Adding λI pushes every eigenvalue up by λ, so a singular XᵀX becomes
+  invertible. Regularisation literally repairs a non-invertible matrix.
+- **Logistic regression by Newton's method (ESL 4.4):** each step multiplies the gradient by the inverse Hessian.
+- **Efficient ML (S5):** Optimal Brain Surgeon pruning and GPTQ quantization use the inverse Hessian to decide how to
+  adjust the remaining weights after removing or rounding one.
+- **Quantum (S2, S6):** every gate U is unitary, so U⁻¹ = U†. Quantum computation is reversible by construction.
+
+**Determinant: how much a map scales volume**
+- **det = 0 means singular:** the map flattens space and loses information (the inverse entry's figure). This is its
+  main use for us, as a yes/no test of invertibility.
+- **Probability:** the Gaussian density has |Σ|^(−½) in it, to keep the total probability 1 (GDA in CS229).
+- **Normalising flows:** the change-of-variables formula needs log |det J|.
+- You will compute determinants rarely; libraries test invertibility through rank or the condition number instead.
+
+**Eigenvectors and eigenvalues: the directions a matrix only stretches, and by how much (Av = λv)**
+- **PCA (S2, M01):** eigenvectors of the covariance matrix are the directions of most variance; eigenvalues are how
+  much variance each carries (left panel: one direction holds 94%). This is how 30 breast-cancer features become 2–4
+  numbers, one per qubit.
+- **Training speed and stability (S1–S4):** the Hessian's eigenvalues are the curvature in each direction. Gradient
+  descent is only stable if lr < 2/λmax (right panel: λmax = 10, so 0.15 converges and 0.21 diverges). The ratio
+  λmax/λmin, the **condition number**, is why training zigzags; feature scaling, BatchNorm and Adam all reduce it.
+- **Saddle points:** a point with both positive and negative Hessian eigenvalues is a saddle, not a minimum. Most
+  critical points in deep networks are saddles.
+- **Exploding and vanishing gradients (S3–S4):** backprop multiplies by weight matrices layer after layer. Singular
+  values above 1 compound and explode; below 1 they shrink to nothing. Good initialisation keeps them near 1.
+- **Quantum measurement (S2):** an observable is a Hermitian matrix. Its **eigenvalues are the only possible measurement
+  results**, and the state collapses onto the matching eigenvector. ⟨Z⟩ in the quantum classifier is built from Z's
+  eigenvalues ±1.
+- **Quantum error correction (S6, the flagship):** code states are +1 eigenvectors of the stabiliser operators. A syndrome
+  measurement asks "eigenvalue +1 or −1?" for each stabiliser; a −1 flags an error. Your neural decoder reads these.
+
+**SVD: the eigen-decomposition for any matrix (A = UΣVᵀ)**
+- **Compression (S5):** keep the largest singular values and drop the rest. A rank-r approximation of an m × n layer
+  needs r(m + n) numbers instead of mn. This is low-rank factorisation and LoRA.
+- **Tensor networks (S7):** matrix product states and tensor trains are built by repeated SVD and truncation (I7).
+- **Pseudo-inverse:** A⁺ = VΣ⁺Uᵀ, from the inverse entry above.
+
+**How to learn them for this path:** for each one, know the definition, the geometric picture (stretch, squash,
+volume), and one place it shows up in your own code. Goodfellow ch 2 covers all of them in about 25 pages.
+
 ---
 
 ## Neural network basics
