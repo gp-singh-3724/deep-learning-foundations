@@ -365,6 +365,39 @@ Each entry of A ⊙ B is **one** product; each entry of A @ B is a **sum of thre
 n³ = 27 in all, versus 9 for ⊙). A third product, the **Frobenius inner product** ⟨A, B⟩ = Σ (A ⊙ B) = a1x1 + b1y1 + … + c3z3,
 treats the matrices as two 9-long vectors and gives one number. It equals trace(AᵀB). Checked with SymPy.
 
+### Q: Do both the element-wise and the matrix product need shapes (m × n)(n × p), with n in common?
+*Asked 21 Dec 2026*
+
+```mermaid
+flowchart LR
+    subgraph EW["Element-wise A ⊙ B"]
+        e1["A: m × n"] --- e2["B: m × n<br/>(SAME shape)"] --> e3["result: m × n"]
+    end
+    subgraph MM["Matrix product A @ B"]
+        m1["A: m × n"] --- m2["B: n × p<br/>(inner sizes match)"] --> m3["result: m × p"]
+    end
+```
+
+**No. Only the matrix product has that rule.**
+
+| | Element-wise A ⊙ B (`*`) | Matrix product A @ B |
+|---|---|---|
+| Shapes needed | **identical**: (m × n) and (m × n) | **inner sizes equal**: (m × **n**) and (**n** × p) |
+| Result shape | m × n | m × p (the outer sizes) |
+| Why | each cell needs a partner in the same position | row i of A (length n) is dotted with column j of B (length n) |
+| 2 × 3 with 2 × 3 | ✓ gives 2 × 3 | ✗ inner sizes 3 ≠ 2 |
+| 2 × 3 with 3 × 4 | ✗ no partner for most cells | ✓ gives 2 × 4 |
+| Vector dot u · v | | both length n, read as (1 × n)(n × 1) → 1 × 1 |
+
+**Square matrices (n × n) satisfy both rules**, which is why the 3 × 3 example above worked both ways. That's a
+coincidence of the square shape, not a shared rule.
+
+**One NumPy exception:** `*` also accepts shapes that *broadcast*, where a size-1 dimension is stretched to match:
+(2 × 3) * (1 × 3) works and gives 2 × 3. That is how `+ b` adds one bias column to every example in Z = WX + b. It is
+also the trap from the entry above.
+
+**Quick shape check for a layer:** W is (n_out × n_in), X is (n_in × m), so WX is (n_out × m). The inner n_in cancels.
+
 ---
 
 ## Neural network basics
