@@ -3,6 +3,7 @@
   faq/figures/weighted_vote.png    how one layer affects the next
   faq/figures/knobs_gradient.png   weights as radio knobs, tuned by gradient descent
   faq/figures/symmetric.png        when A equals its transpose, and what that buys you
+  faq/figures/dot_vs_elementwise.png  dot product vs element-wise product, and the broadcasting trap
 
 Run from the repo root:  .venv/bin/python faq/make_faq_figures.py
 """
@@ -102,7 +103,50 @@ def symmetric():
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "symmetric.png"), dpi=130); plt.close(fig)
 
 
+def dot_vs_elementwise():
+    """u·v = sum(u⊙v): same multiplications, different output; matrices; the broadcasting trap."""
+    u = np.array([1, 2, 3]); v = np.array([4, 5, 6])
+    A = np.array([[1, 2], [3, 4]]); B = np.array([[5, 6], [7, 8]])
+    fig, ax = plt.subplots(1, 3, figsize=(16, 5))
+
+    def grid(a, M, x0, y0, label, color="#DCE9F7"):
+        M = np.atleast_2d(M)
+        for i in range(M.shape[0]):
+            for j in range(M.shape[1]):
+                a.add_patch(plt.Rectangle((x0 + j, y0 - i), 0.95, 0.95, fc=color, ec="grey"))
+                a.text(x0 + j + 0.47, y0 - i + 0.47, f"{M[i, j]:g}", ha="center", va="center", fontsize=13)
+        a.text(x0 + M.shape[1] / 2 - 0.02, y0 + 1.25, label, ha="center", fontsize=11, weight="bold")
+
+    a = ax[0]; a.axis("off"); a.set_xlim(-0.5, 13); a.set_ylim(-3.6, 2.8)
+    grid(a, u[:, None], 0, 1, "u"); a.text(1.45, -0.5, "⊙", fontsize=20, ha="center", va="center")
+    grid(a, v[:, None], 2, 1, "v"); a.text(3.45, -0.5, "=", fontsize=20, ha="center", va="center")
+    grid(a, (u * v)[:, None], 4, 1, "u ⊙ v", "#FCE3C8")
+    a.annotate("", (8.2, -0.05), (5.2, -0.05), arrowprops=dict(arrowstyle="-|>", lw=2))
+    a.text(6.7, 0.25, "add them up", ha="center", fontsize=10)
+    grid(a, np.array([[u @ v]]), 8.4, 0, "u · v", "#D6F0D6")
+    a.text(6.3, -3.2, "element-wise: a VECTOR (same shape)\ndot: ONE NUMBER = sum of the element-wise product",
+           ha="center", fontsize=10)
+    a.set_title("Vectors: same multiplications, different output")
+
+    a = ax[1]; a.axis("off"); a.set_xlim(-0.5, 13); a.set_ylim(-4.2, 2.8)
+    grid(a, A, 0, 1, "A"); grid(a, B, 3, 1, "B")
+    grid(a, A @ B, 7.5, 1, "A @ B  (row · column)", "#D6F0D6")
+    grid(a, A * B, 7.5, -2.2, "A * B  (A ⊙ B, cell by cell)", "#FCE3C8")
+    a.text(3, -2.6, "(A @ B)₁₁ = 1·5 + 2·7 = 19\n(A ⊙ B)₁₁ = 1·5 = 5", fontsize=11, ha="center")
+    a.set_title("Matrices: @ is many dot products; * is cell by cell")
+
+    a = ax[2]; a.axis("off"); a.set_xlim(-0.5, 13); a.set_ylim(-4.2, 2.8)
+    c = np.array([[1], [2], [3]]); r = np.array([[4, 5, 6]])
+    grid(a, c, 0, 1, "(3,1)"); a.text(1.5, -0.5, "*", fontsize=20, ha="center", va="center")
+    grid(a, r, 2, 0, "(1,3)"); a.text(5.5, -0.5, "=", fontsize=20, ha="center", va="center")
+    grid(a, c * r, 6.3, 1, "(3,3)  silently!", "#F7D0D0")
+    a.text(6.3, -3.4, "NumPy broadcasts * instead of erroring.\nAlways assert the shape you expect.", fontsize=10, ha="center")
+    a.set_title("The trap: * with mismatched shapes broadcasts")
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "dot_vs_elementwise.png"), dpi=130); plt.close(fig)
+
+
 if __name__ == "__main__":
     weighted_vote()
     knobs_gradient()
     symmetric()
+    dot_vs_elementwise()

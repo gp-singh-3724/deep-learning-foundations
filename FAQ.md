@@ -311,6 +311,43 @@ lam, Q = np.linalg.eigh(np.array([[3., 1.], [1., 2.]]))
 lam, Q.T @ Q                                # real eigenvalues; QᵀQ = I (perpendicular)
 ```
 
+### Q: Are the dot product and the element-wise product the same?
+*Asked 21 Dec 2026* · Goodfellow *Deep Learning* §2.1–2.2 · [00a linear algebra recap](00a-linear-algebra-recap/README.md)
+
+![dot vs element-wise](faq/figures/dot_vs_elementwise.png)
+
+**No. They do the same multiplications, but give different outputs.**
+
+| | Element-wise (Hadamard) product | Dot product |
+|---|---|---|
+| Written | u ⊙ v | u · v = uᵀv |
+| Result | a **vector**, the same shape as u and v | **one number** (a scalar) |
+| u = [1, 2, 3], v = [4, 5, 6] | [4, 10, 18] | 4 + 10 + 18 = **32** |
+| NumPy | `u * v` | `u @ v` or `np.dot(u, v)` |
+
+The link between them: **u · v = sum(u ⊙ v)**. The dot product is the element-wise product, then a sum.
+
+**For matrices:**
+- **A ⊙ B (`A * B`) multiplies cell by cell.** It needs the same shapes.
+- **A @ B is a grid of dot products:** entry (i, j) = (row i of A) · (column j of B). It needs inner sizes to match, (m × n)(n × p).
+- For A = [[1, 2], [3, 4]] and B = [[5, 6], [7, 8]]: A @ B = [[19, 22], [43, 50]], but A ⊙ B = [[5, 12], [21, 32]].
+
+**What the dot product means:** u · v = ‖u‖ ‖v‖ cos θ. It measures how aligned two vectors are: zero when they
+are perpendicular, largest when they point the same way. A neuron's z = w · x + b is exactly this: how well the input
+lines up with the pattern in w. The element-wise product has no such meaning; it just scales each entry.
+
+**Where each shows up in a network:**
+- **Forward pass:** Z = WX + b is matrix multiplication (dot products).
+- **Backprop through an activation:** dZ = dA ⊙ g′(Z) is element-wise, because each unit's activation depends only
+  on its own z.
+- **Masks** (pruning, dropout): W ⊙ M, element-wise.
+
+**The NumPy trap:** `*` with mismatched shapes doesn't fail. It broadcasts: (3, 1) * (1, 3) silently becomes (3, 3).
+When you mean a dot product, use `@`, and assert the shape you expect.
+
+**The quantum version:** for complex vectors, the inner product conjugates the first one: ⟨u|v⟩ = Σ uᵢ* vᵢ, so that
+⟨v|v⟩ = ‖v‖² is real and non-negative. In NumPy that's `np.vdot(u, v)`. Covered in 00e.
+
 ---
 
 ## Neural network basics
