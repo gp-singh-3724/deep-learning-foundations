@@ -61,8 +61,10 @@ Do these in order:
 - [ ] **3.** *Build* · P02 cost and gradient descent
 - [ ] ⏳ **4.** *Learn* · [Ng DLS Course 1 week 2: logistic regression as a neural network](https://www.youtube.com/playlist?list=PLkDaE6sCZn6Ec-XTbcX1uRg2_u4xOEky0) · 📄 [notes / text](https://www.coursera.org/learn/neural-networks-deep-learning)
 - [ ] **5.** *Learn* · [CS229 Lecture 3 + notes: classification and logistic regression](https://www.youtube.com/watch?v=het9HFqo1TQ) · 📄 [notes / text](https://cs229.stanford.edu/main_notes.pdf)
-- [ ] **6.** *Read* · [ESL 4.4 logistic regression (Newton / IRLS) + Goodfellow 5.5 maximum likelihood](https://www.youtube.com/playlist?list=PLoROMvodv4rPP6braWoRt5UCXYZ71GZIQ) · 📄 [notes / text](https://hastie.su.domains/ElemStatLearn/)
-- [ ] ▶ **7.** *Build* · P02c logistic regression (toy 2-D, breast cancer, MNIST 3 vs 5)
+- [ ] **6.** *Learn* · [CS229 Lecture 4 + notes: perceptron and generalized linear models (why sigmoid, softmax and cross-entropy come out of the maths)](https://www.youtube.com/watch?v=iZTeva0WSTQ) · 📄 [notes / text](https://cs229.stanford.edu/main_notes.pdf)
+- [ ] **7.** *Learn* · [CS229 Lecture 5 + notes: GDA and Naive Bayes (generative vs discriminative models)](https://www.youtube.com/watch?v=nt63k3bfXS0) · 📄 [notes / text](https://cs229.stanford.edu/main_notes.pdf)
+- [ ] **8.** *Read* · [ESL 4.4 logistic regression (Newton / IRLS) + Goodfellow 5.5 maximum likelihood](https://www.youtube.com/playlist?list=PLoROMvodv4rPP6braWoRt5UCXYZ71GZIQ) · 📄 [notes / text](https://hastie.su.domains/ElemStatLearn/)
+- [ ] ▶ **9.** *Build* · P02c logistic regression (toy 2-D, breast cancer, MNIST 3 vs 5)
 
 **Done when:** I can derive dJ/dz = a − y on paper, and my P02c passes on all three datasets.
 
@@ -78,13 +80,13 @@ Do these in order:
 Do these in order:
 
 - [ ] **1.** *Week 1 · Maths first* · [00e complex linear algebra for quantum + P00e: complex numbers, conjugate transpose, inner products, Hermitian and unitary matrices, tensor products, trace (to be written before S2)](https://www.youtube.com/watch?v=F_Riqjdh2oM)
-- [ ] **2.** *Week 1 · ML first* · [StatQuest PCA, then CS229 notes: principal components analysis](https://www.youtube.com/watch?v=FgakZw6K1QQ) · 📄 [notes / text](https://cs229.stanford.edu/main_notes.pdf)
+- [ ] **2.** *Week 1 · ML first* · [StatQuest PCA, then CS229 Lecture 15 + notes: principal components analysis](https://www.youtube.com/watch?v=FgakZw6K1QQ) · 📄 [notes / text](https://cs229.stanford.edu/main_notes.pdf) · ▶ [CS229 Lecture 15: PCA and ICA](https://www.youtube.com/watch?v=dyb_cFywuik)
 - [ ] **3.** *Week 1 · ML first* · [ESL 14.5.1 principal components (second pass)](https://www.youtube.com/playlist?list=PLoROMvodv4rPP6braWoRt5UCXYZ71GZIQ) · 📄 [notes / text](https://hastie.su.domains/ElemStatLearn/)
 - [ ] **4.** *Week 1 · ML first* · M01 PCA via SVD in NumPy: breast cancer's 30 features into 2–4 (one per qubit)
 - [ ] **5.** *Week 1 · Quantum* · [IBM course 1, Basics of Quantum Information: single systems, multiple systems, circuits, entanglement in action (same text as Watrous Unit I)](https://www.youtube.com/watch?v=3-c4xJa7Flk) · 📄 [notes / text](https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information) · ▶ [Watrous lesson 02 Multiple systems](https://www.youtube.com/watch?v=DfZZS8Spe7U), [Watrous lesson 03 Quantum circuits](https://www.youtube.com/watch?v=30U2DTfIrOU), [Watrous lesson 04 Entanglement in action](https://www.youtube.com/watch?v=GSsElSQgMbU), [Gentle first pass: Michael Nielsen, Quantum computing for the determined](https://www.youtube.com/playlist?list=PL1826E60FD05B44E4)
 - [ ] **6.** *Week 1 · Quantum* · Q01 my own state-vector simulator in NumPy: Bell state (only 00 or 11, 50/50) and teleportation
 - [ ] **7.** *Week 1 · Hardware* · [First real-hardware run: my Bell circuit on an IBM device; compare its counts with my simulator](https://quantum.cloud.ibm.com)
-- [ ] **8.** *Week 1 · ML first* · [CS229 Lecture 8 + notes: generalization (bias/variance), regularization and model selection](https://www.youtube.com/watch?v=rjbkWSTjHzM) · 📄 [notes / text](https://cs229.stanford.edu/main_notes.pdf)
+- [ ] **8.** *Week 1 · ML first* · [CS229 Lecture 8 + notes: generalization (bias/variance), regularization and model selection](https://www.youtube.com/watch?v=rjbkWSTjHzM) · 📄 [notes / text](https://cs229.stanford.edu/main_notes.pdf) · ▶ [CS229 discussion section: Learning theory](https://www.youtube.com/watch?v=iVOxMcumR4A)
 - [ ] **9.** *Week 1 · ML first* · [ESL 7.1–7.3 bias-variance and 3.4.1 ridge, or Goodfellow ch 5.2–5.4 if short of time](https://www.youtube.com/playlist?list=PLoROMvodv4rPP6braWoRt5UCXYZ71GZIQ) · 📄 [notes / text](https://hastie.su.domains/ElemStatLearn/)
 - [ ] **10.** *Week 1 · ML first* · M02 L2 regularisation and a validation split for my P02c; learning curves
 - [ ] **11.** *Week 2 · Quantum* · [IBM Quantum machine learning course, part 1: data encoding and variational circuits (the QML spine)](https://www.youtube.com/watch?v=-sxlXNz7ZxU) · 📄 [notes / text](https://quantum.cloud.ibm.com/learning/en/courses/quantum-machine-learning) · ▶ [QGSS 2021 6.1: From variational to linear classifiers](https://www.youtube.com/watch?v=m6EzmYsEOiI), [Maria Schuld: Quantum machine learning (MLSS 2020)](https://www.youtube.com/watch?v=C_lBYKV_pJo), [QGSS 2021 Quantum machine learning (full playlist)](https://www.youtube.com/playlist?list=PLOFEBzvs-VvqJwybFxkTiDzhf5E11p8BI)
@@ -145,7 +147,7 @@ Do these in order:
 - [ ] **1.** *Learn* · [Karpathy video 4: activations, gradients, BatchNorm](https://www.youtube.com/watch?v=P6sfmUTpUmc)
 - [ ] **2.** *Learn* · [Karpathy video 5: backprop ninja (the deepest maths in the course)](https://www.youtube.com/watch?v=q8SA3rM6ckI)
 - [ ] **3.** *Read* · [Goodfellow ch 8 Optimization (8.3–8.5 SGD, momentum, init, Adam; 8.7.1 BatchNorm) and ch 7 Regularization (7.1, 7.8, 7.12)](https://www.youtube.com/watch?v=hPlGXESi5f4) · 📄 [notes / text](https://www.deeplearningbook.org) · ▶ [Ng DLS Course 2 on YouTube (optional)](https://www.youtube.com/playlist?list=PLkDaE6sCZn6Hn0vK8co82zjQtt3T2Nkqc)
-- [ ] **4.** *Read* · [Goodfellow ch 11 Practical Methodology (how to run experiments)](https://www.youtube.com/watch?v=FgmP2MFBZnk) · 📄 [notes / text](https://www.deeplearningbook.org)
+- [ ] **4.** *Read* · [Goodfellow ch 11 Practical Methodology (how to run experiments)](https://www.youtube.com/watch?v=ORrStCArmP4) · 📄 [notes / text](https://www.deeplearningbook.org) · ▶ [Deep Learning Book Club: chapter 11](https://www.youtube.com/watch?v=FgmP2MFBZnk)
 - [ ] **5.** *Build* · P06 controlled experiments: learning rate, width, initialisation, one change at a time
 - [ ] **6.** *Learn* · [01b CNN basics: convolution, channels, pooling, receptive field](https://www.youtube.com/playlist?list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16)
 - [ ] **7.** *Read* · [Goodfellow ch 9 Convolutional Networks](https://www.youtube.com/playlist?list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16) · 📄 [notes / text](https://www.deeplearningbook.org)
@@ -254,5 +256,6 @@ Do these in order:
 - ESL chapters on trees, boosting, ensembles, graphical models: off this path.
 - Ng DLS Course 2: Goodfellow ch 7–8 cover it with fuller derivations.
 - Nielsen & Chuang, Watrous textbook, PennyLane Codebook as courses: the IBM series is the same Watrous material with exercises; use N&C as a reference only.
+- CS229 lectures 9 (trees), 13–14 (EM, factor analysis) and 16–20 (ICA, reinforcement learning): off this path.
 - CS231n end to end: a reference, not a course to finish.
 - Chasing new frameworks: this path is for depth, not breadth.
