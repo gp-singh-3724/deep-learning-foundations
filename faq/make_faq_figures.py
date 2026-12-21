@@ -4,6 +4,7 @@
   faq/figures/knobs_gradient.png   weights as radio knobs, tuned by gradient descent
   faq/figures/symmetric.png        when A equals its transpose, and what that buys you
   faq/figures/dot_vs_elementwise.png  dot product vs element-wise product, and the broadcasting trap
+  faq/figures/inverse.png          invertible, singular and nearly singular maps
 
 Run from the repo root:  .venv/bin/python faq/make_faq_figures.py
 """
@@ -145,8 +146,34 @@ def dot_vs_elementwise():
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "dot_vs_elementwise.png"), dpi=130); plt.close(fig)
 
 
+def inverse():
+    """What A does to the unit square, and whether A⁻¹ can undo it."""
+    cases = [(np.array([[4., 7.], [2., 6.]]), "Invertible: A = [[4,7],[2,6]]\ndet = 10: area ×10, A⁻¹ squeezes it back"),
+             (np.array([[1., 2.], [2., 4.]]), "Singular: A = [[1,2],[2,4]]\ndet = 0: flattened onto a line, no way back"),
+             (np.array([[1., 2.], [2., 4.001]]), "Nearly singular: [[1,2],[2,4.001]]\ndet = 0.001, cond ≈ 25,000: A⁻¹ has entries ~4000")]
+    sq = np.array([[0, 1, 1, 0, 0], [0, 0, 1, 1, 0]], float)
+    fig, ax = plt.subplots(1, 3, figsize=(15, 5))
+    for a, (M, title) in zip(ax, cases):
+        img = M @ sq
+        a.fill(*sq, color="lightgrey", alpha=0.7, label="unit square (area 1)")
+        a.fill(*img, color="tab:blue", alpha=0.35, label="after A")
+        a.plot(*img, color="tab:blue", lw=2)
+        for k, c in zip(range(2), ["tab:red", "tab:green"]):
+            a.annotate("", M[:, k], (0, 0), arrowprops=dict(arrowstyle="-|>", color=c, lw=2.2))
+            a.text(*(M[:, k] + np.array([0.15, -0.5])), f"column {k + 1}", color=c, fontsize=10)
+        a.set_aspect("equal"); a.grid(alpha=0.3)
+        if M[0, 0] == 4: a.set_xlim(-1, 12); a.set_ylim(-1, 9)
+        else: a.set_xlim(-0.5, 5); a.set_ylim(-0.5, 7)
+        if M[1, 1] == 4:
+            a.plot([2], [4], "ko", ms=7)
+            a.text(2.2, 4.4, "A·[2,0] = A·[0,1] = [2,4]\ntwo inputs, one output:\nA⁻¹ can't know which", fontsize=10)
+        a.set_title(title); a.legend(loc="upper left", fontsize=9)
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "inverse.png"), dpi=130); plt.close(fig)
+
+
 if __name__ == "__main__":
     weighted_vote()
     knobs_gradient()
     symmetric()
     dot_vs_elementwise()
+    inverse()

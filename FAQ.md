@@ -398,6 +398,86 @@ also the trap from the entry above.
 
 **Quick shape check for a layer:** W is (n_out × n_in), X is (n_in × m), so WX is (n_out × m). The inner n_in cancels.
 
+### Q: How do I find the inverse of a matrix, and what cases are there?
+*Asked 21 Dec 2026* · Goodfellow *Deep Learning* §2.3, §2.9 (pseudo-inverse) · [00a linear algebra recap](00a-linear-algebra-recap/README.md)
+
+![matrix inverse](faq/figures/inverse.png)
+
+**What it is:** A⁻¹ is the matrix that undoes A: **A⁻¹A = AA⁻¹ = I**. If y = Ax, then x = A⁻¹y. The figure shows A
+as a map of the plane. When A keeps the plane 2-D, it can be undone. When it flattens the plane onto a line, two inputs
+land on the same output, and nothing can tell them apart again.
+
+**When it exists.** For a **square** n × n matrix these all mean the same thing:
+- det A ≠ 0
+- rank A = n (columns linearly independent)
+- Ax = 0 only for x = 0
+- no eigenvalue is 0
+
+If one fails, A is **singular** and has no inverse. When it exists, it is unique.
+
+**How to find it**
+
+1. **2 × 2 formula:** swap the diagonal, negate the off-diagonal, divide by the determinant.
+   ```
+   A = | a  b |      A⁻¹ = 1/(ad − bc) · |  d  −b |
+       | c  d |                          | −c   a |
+
+   A = | 4  7 |      det = 4·6 − 7·2 = 10      A⁻¹ = |  0.6  −0.7 |
+       | 2  6 |                                     | −0.2   0.4 |
+   ```
+
+2. **Gauss–Jordan (any size, the one to know by hand):** write [A | I], use row operations until the left side is I.
+   The right side is then A⁻¹. Example, A = [[2,1,1],[1,3,2],[1,0,0]]:
+   ```
+   start          | 2 1 1 | 1 0 0 |
+                  | 1 3 2 | 0 1 0 |
+                  | 1 0 0 | 0 0 1 |
+   swap R1, R3    | 1 0 0 | 0 0 1 |
+                  | 1 3 2 | 0 1 0 |
+                  | 2 1 1 | 1 0 0 |
+   R2 −= R1       | 0 3 2 | 0 1 −1 |
+   R3 −= 2·R1     | 0 1 1 | 1 0 −2 |
+   swap R2, R3    | 0 1 1 | 1 0 −2 |
+                  | 0 3 2 | 0 1 −1 |
+   R3 −= 3·R2     | 0 0 −1 | −3 1 5 |
+   R3 ×= −1       | 0 0 1 | 3 −1 −5 |
+   R2 −= R3       | 0 1 0 | −2 1 3 |
+
+   A⁻¹ = |  0  0  1 |
+         | −2  1  3 |
+         |  3 −1 −5 |
+   ```
+   Check: A @ A⁻¹ = I. If a row of zeros appears on the left, A is singular.
+
+3. **Cofactors (adjugate):** A⁻¹ = adj(A) / det A. Fine for 2 × 2 and 3 × 3 on paper; far too slow beyond that.
+
+4. **From a decomposition:** if A = QΛQᵀ (symmetric), then A⁻¹ = QΛ⁻¹Qᵀ: just take 1/λ of each eigenvalue.
+   With the SVD A = UΣVᵀ, A⁻¹ = VΣ⁻¹Uᵀ.
+
+**Cases where the inverse is easy**
+
+| Matrix | Inverse |
+|---|---|
+| Diagonal | 1 / each diagonal entry |
+| Orthogonal (QᵀQ = I: rotations, reflections) | Qᵀ |
+| Unitary (complex, U†U = I: **every quantum gate**) | U†: undoing a gate is its conjugate transpose |
+| Product AB | B⁻¹A⁻¹ (reverse order) |
+| Transpose Aᵀ | (A⁻¹)ᵀ |
+
+**Cases where there is no ordinary inverse**
+
+| Case | What you can still use |
+|---|---|
+| **Singular square** (det = 0) | No inverse. The **pseudo-inverse** A⁺ still gives the best answer in the least-squares sense. |
+| **Tall** m × n, m > n, independent columns (more equations than unknowns) | **Left inverse** (AᵀA)⁻¹Aᵀ: it satisfies L·A = I, but A·L ≠ I. This is the least-squares solution, the normal equations of linear regression. |
+| **Wide** m × n, m < n, independent rows (fewer equations than unknowns) | **Right inverse** Aᵀ(AAᵀ)⁻¹: A·R = I. It picks the smallest of the many exact solutions. |
+| **Any matrix** | **Moore–Penrose pseudo-inverse** A⁺ = VΣ⁺Uᵀ from the SVD: invert the non-zero singular values, leave zeros as zeros. It equals A⁻¹ when A is invertible, and the left or right inverse in those cases. `np.linalg.pinv`. |
+| **Nearly singular** (det tiny, condition number huge) | Exists on paper, but useless in practice. [[1,2],[2,4.001]] has condition number ≈ 25,000 and inverse entries around 4000, so tiny input noise is amplified enormously. |
+
+**In code, rarely compute the inverse itself.** To solve Ax = b, use `np.linalg.solve(A, b)`. It is faster and more
+accurate than `np.linalg.inv(A) @ b`. Use `inv` when you really need the matrix, `pinv` for non-square or singular cases,
+and `np.linalg.cond(A)` to see whether the answer can be trusted.
+
 ---
 
 ## Neural network basics
