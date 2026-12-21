@@ -3,7 +3,7 @@
 Questions I asked while learning deep learning, with the answers. Each one has a diagram, and most are backed by an
 experiment I ran (code in this repo). Grouped by topic, newest at the bottom of each topic.
 
-**Topics:** [Resources](#resources) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation) · [Data and behaviour](#data-and-behaviour) · [Biology-inspired ideas](#biology-inspired-ideas) · [Transformers and LLMs](#transformers-and-llms)
+**Topics:** [Resources](#resources) · [Maths foundations](#maths-foundations) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation) · [Data and behaviour](#data-and-behaviour) · [Biology-inspired ideas](#biology-inspired-ideas) · [Transformers and LLMs](#transformers-and-llms)
 
 > Efficient / edge AI questions (pruning, accelerators, MACs, roofline, sensors) are in the sister repo
 > **[efficient-ml-learning](https://github.com/gp-singh-3724/efficient-ml-learning/blob/main/FAQ.md)**.
@@ -269,6 +269,49 @@ a correct notebook.
 
 **Notebook or `.py` file?** A notebook is for exploring step by step, like the videos. Once a piece works (the
 finished `Value` class), copy it into a `.py` file you can import and test, as in the practice exercises.
+
+## Maths foundations
+
+### Q: Under what conditions are a matrix and its transpose equal?
+*Asked 21 Dec 2026* · Goodfellow *Deep Learning* §2.3 and §2.7 · [00a linear algebra recap](00a-linear-algebra-recap/README.md)
+
+![symmetric matrices](faq/figures/symmetric.png)
+
+**When A = Aᵀ, A is called *symmetric*.** Two conditions, both needed:
+
+1. **A is square (n × n).** Transposing turns m × n into n × m, so the two can only be equal if m = n.
+2. **a_ij = a_ji for every i, j.** Each entry equals its mirror image across the main diagonal. The diagonal itself
+   can be anything, because a_ii mirrors onto itself.
+
+Examples: every diagonal matrix (including I); [[3, 1], [1, 2]] is symmetric; [[1, 2], [3, 4]] is not (2 ≠ 3).
+
+**Symmetric matrices you will meet constantly:**
+- **AᵀA and AAᵀ, for any A, even non-square:** (AᵀA)ᵀ = Aᵀ(Aᵀ)ᵀ = AᵀA. This is how XᵀX appears in least squares.
+- **Covariance matrices:** Cov(xᵢ, xⱼ) = Cov(xⱼ, xᵢ). PCA works on one.
+- **Hessians:** ∂²f/∂wᵢ∂wⱼ = ∂²f/∂wⱼ∂wᵢ, for smooth f.
+- **Kernel matrices:** K_ij = k(xᵢ, xⱼ) = k(xⱼ, xᵢ). Used by SVMs and quantum kernels.
+- **A + Aᵀ is always symmetric.** Any square A splits into a symmetric part ½(A + Aᵀ) plus a skew-symmetric part ½(A − Aᵀ).
+
+**Not automatically symmetric:** the product AB of two symmetric matrices. (AB)ᵀ = BᵀAᵀ = BA, so AB is
+symmetric only if A and B commute (AB = BA).
+
+**Why it matters, the spectral theorem:** a real symmetric matrix has **real eigenvalues** and **perpendicular
+eigenvectors**, so it factors as A = QΛQᵀ with Q orthogonal. Geometrically (right panel), it stretches space along
+perpendicular axes, with no rotation mixed in. That is exactly why PCA's principal axes come out perpendicular.
+
+**The quantum version:** with complex entries, the matching condition is A = A† (conjugate transpose), called
+*Hermitian*. Measurable quantities in quantum mechanics are Hermitian, which is why they have real eigenvalues:
+measurement results are real numbers. This is chapter 00e, before S2.
+
+**Check it yourself in NumPy:**
+```python
+A = np.random.randn(5, 3)
+np.allclose(A.T @ A, (A.T @ A).T)          # True, for any A
+lam, Q = np.linalg.eigh(np.array([[3., 1.], [1., 2.]]))
+lam, Q.T @ Q                                # real eigenvalues; QᵀQ = I (perpendicular)
+```
+
+---
 
 ## Neural network basics
 

@@ -2,6 +2,7 @@
 
   faq/figures/weighted_vote.png    how one layer affects the next
   faq/figures/knobs_gradient.png   weights as radio knobs, tuned by gradient descent
+  faq/figures/symmetric.png        when A equals its transpose, and what that buys you
 
 Run from the repo root:  .venv/bin/python faq/make_faq_figures.py
 """
@@ -68,6 +69,40 @@ def knobs_gradient():
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "knobs_gradient.png"), dpi=130); plt.close(fig)
 
 
+def symmetric():
+    """A = Aᵀ: mirror image across the diagonal; a symmetric matrix stretches along perpendicular axes."""
+    A = np.array([[4., 1., 2.], [1., 3., 0.], [2., 0., 5.]])
+    B = np.array([[4., 1., 2.], [7., 3., 0.], [-2., 6., 5.]])
+    fig, ax = plt.subplots(1, 3, figsize=(15, 4.8))
+    for a, M, title in [(ax[0], A, "Symmetric: A = Aᵀ\n(a_ij = a_ji, mirror across the diagonal)"),
+                        (ax[1], B, "Not symmetric: B ≠ Bᵀ\n(b₂₁ = 7 but b₁₂ = 1)")]:
+        a.imshow(M, cmap="Blues", vmin=-3, vmax=8)
+        for i in range(3):
+            for j in range(3):
+                a.text(j, i, f"{M[i, j]:g}", ha="center", va="center", fontsize=15,
+                       weight="bold" if i == j else "normal")
+        a.plot([-0.5, 2.5], [-0.5, 2.5], "r--", lw=1.5)
+        a.set_xticks(range(3)); a.set_yticks(range(3))
+        a.set_xticklabels(["col 1", "col 2", "col 3"]); a.set_yticklabels(["row 1", "row 2", "row 3"])
+        a.set_title(title)
+    S = np.array([[3., 1.], [1., 2.]])
+    t = np.linspace(0, 2 * np.pi, 200); circ = np.stack([np.cos(t), np.sin(t)])
+    ell = S @ circ
+    lam, V = np.linalg.eigh(S)
+    a = ax[2]
+    a.plot(*circ, color="grey", lw=1, label="unit circle")
+    a.plot(*ell, color="tab:blue", lw=2, label="after S = [[3,1],[1,2]]")
+    for k, c in zip(range(2), ["tab:red", "tab:green"]):
+        v = V[:, k] * lam[k]
+        a.annotate("", v, (0, 0), arrowprops=dict(arrowstyle="-|>", color=c, lw=2.5))
+        a.text(v[0] * 1.15 + 0.1, v[1] * 1.15 - 0.45, f"λ = {lam[k]:.2f}", color=c, fontsize=11, weight="bold")
+    a.set_aspect("equal"); a.grid(alpha=0.3); a.set_xlim(-4, 4); a.set_ylim(-4, 4)
+    a.legend(loc="lower right", fontsize=9)
+    a.set_title("Why it matters: a symmetric matrix stretches\nalong perpendicular axes (real λ, orthogonal v)")
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "symmetric.png"), dpi=130); plt.close(fig)
+
+
 if __name__ == "__main__":
     weighted_vote()
     knobs_gradient()
+    symmetric()
