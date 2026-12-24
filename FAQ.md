@@ -729,6 +729,58 @@ and $\partial L/\partial b = a - y$. For $m$ examples stacked as columns of $X$:
 $db = \frac{1}{m}\sum(A-Y)$. This $a - y$ is also why cross-entropy, not squared error, is paired with a sigmoid:
 with squared error an extra factor $a(1-a)$ stays, and it goes to 0 when the neuron is confidently wrong.
 
+### Q: What is the difference between gradient descent, batch, stochastic and mini-batch gradient descent? Why do we need so many types?
+*Asked 24 Dec 2026* · CS229 Lecture 2 · Goodfellow §5.9, §8.1.3 · Ng DLS Course 2 week 2
+
+![gradient descent variants](faq/figures/gd_variants.png)
+
+**They are one algorithm. The only difference is how many training examples B are used to estimate the gradient
+before each step.** Every variant does the same update, θ ← θ − α · ĝ, where
+
+```
+ĝ = (1/B) · Σ over the B chosen examples of ∇ loss(example)
+```
+
+| Name | B (examples per step) | Steps per epoch (m examples) | Gradient |
+|---|---|---|---|
+| **Gradient descent = batch gradient descent** (two names, same thing) | all m | 1 | exact |
+| **Stochastic gradient descent (SGD)** | 1, picked at random | m | very noisy estimate |
+| **Mini-batch gradient descent** | between, typically 32–256 | m / B | slightly noisy estimate |
+
+So "gradient descent" and "batch gradient descent" are not two types. "Batch" just says *the whole batch*, i.e. all
+the data. And in practice, what PyTorch calls `torch.optim.SGD` is almost always used with mini-batches.
+
+**Why the noise is not a bug:** the mini-batch gradient is an *unbiased* estimate of the true gradient (correct on
+average), and its noise shrinks like 1/√B. B = 32 already gives a gradient that points roughly the right way, at 1/60
+of the cost of using all 2000 examples in the figure.
+
+**Why we need more than one: it is a trade-off between four things**
+
+1. **Accuracy of each step vs number of steps.** Batch GD takes one perfect step per pass over the data. SGD takes m
+   rough steps in the same compute. Early in training, many rough steps beat one perfect step (right panel: after one
+   epoch, batch GD has moved once; SGD and mini-batch are already near the minimum).
+2. **Settling down.** SGD's noise never goes away: with a fixed learning rate it keeps jittering around the minimum
+   (red line, above the floor). Mini-batch noise is small enough to settle. Batch GD is perfectly smooth but slow.
+3. **Hardware efficiency.** Computers process examples much faster in groups (vectorised matrix multiplies). Measured
+   on this Mac in NumPy, one 256 × 784 layer forward costs **16.6 µs per example with B = 1, 3.7 µs with B = 32 and
+   2.3 µs with B = 256**. SGD wastes that; mini-batch uses it. This is the main reason mini-batch is the default.
+4. **Memory.** Batch GD needs all m examples' activations at once. That's impossible for 60,000 MNIST images on a
+   small GPU, and far beyond the ESP32's 512 KB of SRAM. On-device training (the "256 KB" paper) uses B = 1 or tiny
+   batches for this reason.
+
+A fifth effect, still studied: **the noise can help.** It shakes the parameters out of saddle points and sharp
+minima, and small-batch training often generalises slightly better.
+
+**Which to use, on this path:**
+- **P02c (≤ 1000 examples, fits in memory):** batch GD. Simplest, and the cost curve is smooth, which makes bugs easy to spot.
+- **MNIST and everything bigger (S3 onwards):** mini-batch, B = 32–256, shuffling every epoch.
+- **Training on the ESP32 itself:** B = 1 or very small, because of memory.
+- **Quantum (S2):** a quantum gradient estimated from a finite number of *shots* is also noisy and unbiased. Training
+  a variational circuit with few shots is stochastic gradient descent in disguise; more shots play the role of a larger B.
+
+**Two terms to keep straight:** an **iteration** (or step) is one update; an **epoch** is one full pass over the
+training data. Batch GD: 1 iteration per epoch. Mini-batch with B = 32 on 2000 examples: 63 iterations per epoch.
+
 ---
 
 ## Backpropagation

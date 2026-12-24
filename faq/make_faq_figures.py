@@ -6,6 +6,7 @@
   faq/figures/dot_vs_elementwise.png  dot product vs element-wise product, and the broadcasting trap
   faq/figures/inverse.png          invertible, singular and nearly singular maps
   faq/figures/why_eigen.png        eigenvectors in PCA, eigenvalues setting the learning-rate limit
+  faq/figures/gd_variants.png      batch vs stochastic vs mini-batch gradient descent
 
 Run from the repo root:  .venv/bin/python faq/make_faq_figures.py
 """
@@ -203,6 +204,49 @@ def why_eigen():
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "why_eigen.png"), dpi=130); plt.close(fig)
 
 
+def gd_variants():
+    """Same problem, same start: full-batch, stochastic (B=1) and mini-batch (B=32) gradient descent."""
+    rng = np.random.default_rng(0)
+    m = 2000
+    x = rng.normal(0, 1, m); y = 3 * x + 2 + rng.normal(0, 1, m)
+    def loss(w, b): return 0.5 * np.mean((w * x + b - y) ** 2)
+    def grad(w, b, idx):
+        e = w * x[idx] + b - y[idx]
+        return np.array([np.mean(e * x[idx]), np.mean(e)])
+    runs = {}
+    for name, B, lr, c in [("Batch GD (B = 2000, all data)", m, 0.3, "tab:blue"),
+                           ("Stochastic GD (B = 1)", 1, 0.02, "tab:red"),
+                           ("Mini-batch GD (B = 32)", 32, 0.1, "tab:green")]:
+        th = np.array([-2.0, -3.0]); path = [th.copy()]; seen = [0]; L = [loss(*th)]
+        for epoch in range(3):
+            perm = rng.permutation(m)
+            for k in range(0, m, B):
+                idx = perm[k:k + B]
+                th = th - lr * grad(*th, idx)
+                path.append(th.copy()); seen.append(seen[-1] + len(idx)); L.append(loss(*th))
+        runs[name] = (np.array(path), np.array(seen), np.array(L), c, B)
+    fig, ax = plt.subplots(1, 2, figsize=(14, 5.4))
+    W, Bb = np.meshgrid(np.linspace(-2.5, 4.5, 200), np.linspace(-3.5, 3.5, 200))
+    Z = 0.5 * (np.mean(x ** 2) * W ** 2 + 2 * np.mean(x) * W * Bb + Bb ** 2 - 2 * np.mean(x * y) * W - 2 * np.mean(y) * Bb + np.mean(y ** 2))
+    a = ax[0]
+    a.contour(W, Bb, Z, levels=20, cmap="Greys", linewidths=0.7)
+    for name, (P, S, L, c, B) in runs.items():
+        k = min(len(P), 400)
+        a.plot(P[:k, 0], P[:k, 1], "-", color=c, lw=1.6 if B > 1 else 0.8, alpha=0.9, label=name)
+        a.plot(P[:k, 0], P[:k, 1], ".", color=c, ms=3)
+    a.plot(3, 2, "k*", ms=14); a.text(3.1, 2.15, "minimum", fontsize=10)
+    a.set_xlabel("w"); a.set_ylabel("b"); a.legend(loc="lower right", fontsize=9)
+    a.set_title("Same start, same loss surface (first 400 steps)\nbatch: smooth but only 3 steps in 3 epochs · SGD: many noisy steps")
+    a = ax[1]
+    for name, (P, S, L, c, B) in runs.items():
+        a.plot(S / m, L, color=c, lw=1.5, label=name)
+    a.axhline(loss(3, 2), color="k", ls="--", lw=1, label="noise floor (best possible)")
+    a.set_yscale("log"); a.set_xlabel("epochs (passes over the data) = compute spent")
+    a.set_ylabel("training loss"); a.legend(fontsize=9); a.grid(alpha=0.3)
+    a.set_title("Per example seen: SGD drops fastest but keeps jittering;\nbatch needs many epochs; mini-batch is fast AND settles\n(1 epoch = 1 batch step = 63 mini-batch steps = 2000 SGD steps)")
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "gd_variants.png"), dpi=130); plt.close(fig)
+
+
 if __name__ == "__main__":
     weighted_vote()
     knobs_gradient()
@@ -210,3 +254,4 @@ if __name__ == "__main__":
     dot_vs_elementwise()
     inverse()
     why_eigen()
+    gd_variants()
