@@ -1269,3 +1269,125 @@ itself per input.
 **Cost:** every token attends to every other token, so attention grows with the **square** of the sequence length.
 Making that cheaper (FlashAttention, caching keys and values, quantizing LLMs) is a large part of efficient-AI
 research. Karpathy's course builds a small GPT step by step.
+
+
+### Q: What is agentic AI, in depth? What are agents, how do they work, are they separate instances of the model, how do they interact, and how do they store information?
+*Asked 25 Dec 2026*
+
+```mermaid
+flowchart LR
+    U["Goal from the user"] --> C
+    subgraph H["Harness (ordinary program code)"]
+        C["Context window<br/>system prompt + tool list<br/>+ conversation + results"] --> M["LLM<br/>(frozen weights)"]
+        M -->|"text answer"| D["Done: reply"]
+        M -->|"tool call (structured text)"| T["Harness runs the tool:<br/>search, code, files, APIs,<br/>another agent"]
+        T -->|"result appended as text"| C
+    end
+    MEM[("Long-term memory:<br/>files, notes, databases,<br/>vector search")] -->|"retrieved into context"| C
+    T -->|"write"| MEM
+```
+
+**One-line answer:** an agent is not a special kind of model. It is an ordinary language model placed inside a
+**loop**, given **tools** it can ask to use, and given a **goal**. The program running the loop (the *harness*) does
+everything the model cannot do itself: executing tools, keeping memory, deciding when to stop.
+
+#### 1. The model on its own
+
+A language model is a function: **text in → probabilities for the next token out.** It has no memory between calls,
+no clock, no internet and no hands. Its weights are frozen after training. Everything it "knows" at a given moment is
+(a) what is baked into its weights and (b) the text currently in its **context window**. A chatbot is the simplest
+loop around it: append the user's message, generate a reply, repeat.
+
+#### 2. What turns a model into an agent: the loop
+
+The harness gives the model a list of tools, each with a name, a description and an input schema, e.g.
+`run_command(command: string)`. The model has been trained to answer in one of two ways:
+
+- **plain text**, meaning "I'm done, here is my answer", or
+- a **tool call**, a structured block such as `{"tool": "run_command", "input": {"command": "gh api ..."}}`.
+
+The model never runs anything. It only *writes text that requests an action*. The harness parses that text, runs
+the tool, and appends the result to the context. The model is called again on the longer context and decides the
+next step. This **observe → think → act → observe** loop (often called ReAct) repeats until the model answers in
+plain text or a limit is hit.
+
+A real trace from this project: when asked "check our views on each platform", the agent:
+1. **thought:** GitHub has a traffic API;
+2. **acted:** a tool call running `gh api .../traffic/views`;
+3. **observed:** the JSON came back into its context;
+4. **thought:** "0 views but 370 clones, I need the daily pattern";
+5. **acted** again, **observed** the clones by day, then
+6. **answered** in plain text.
+
+Nothing in that sequence was planned in advance. Each step was chosen after reading the previous result. That
+adaptivity is what "agentic" means.
+
+#### 3. Are agents separate instances of the model?
+
+**Same weights, separate contexts.** There is one set of trained weights, served on many machines. An "agent" or
+"instance" is really **its own context window plus its own system prompt and tool list**, sent to that shared model
+one call at a time. Nothing keeps running between calls: every step is a fresh forward pass over the whole context.
+A **KV cache** stores the attention keys and values of the text already processed, so that text isn't recomputed.
+
+So when one agent "spawns a subagent", the harness simply:
+1. starts a **new, empty context** with a task description;
+2. runs the same loop on it, possibly with fewer tools or a smaller model;
+3. returns only the subagent's **final report** to the parent.
+
+The parent never sees the subagent's internal steps. That is the point: the subagent can read 50 files, and the parent
+receives a one-page summary instead of 50 files of text.
+
+#### 4. How agents interact
+
+Agents share **no hidden state**. They can only exchange **text** (or structured data) that a harness carries between
+their contexts. The common patterns:
+
+| Pattern | How it works | Example |
+|---|---|---|
+| **Orchestrator → workers** | A lead agent splits the task, spawns subagents in parallel, merges their reports | Deep research: 5 subagents each search one angle |
+| **Pipeline** | Output of agent A becomes input of agent B | Write code → test it → review it |
+| **Generator ↔ critic** | One agent proposes, another checks and sends back objections | Draft a proof, have a verifier look for the flaw |
+| **Shared workspace** | Agents read and write the same files, database or task board | Several coding agents on one repository |
+
+Standards are appearing for the plumbing:
+- **MCP (Model Context Protocol)** is a common way to plug tools and data sources into any agent. The memory, artifact
+  and browser tools in this project's sessions are MCP servers.
+- **Agent-to-agent protocols** define how agents from different systems pass tasks to each other.
+
+#### 5. How agents store information: four kinds of memory
+
+| Kind | Where it lives | Lasts | Written how |
+|---|---|---|---|
+| **Parametric** | The model's weights | Until retrained | Only by training. An agent cannot update it at run time. |
+| **Working memory** | The context window (e.g. ~200k tokens), with its KV cache | One session | Every message and tool result is appended |
+| **Compressed working memory** | A summary that replaces old context when the window fills (*compaction*) | One session | The harness or the model summarises; details are lost |
+| **Long-term (external)** | Files, notes, databases, vector stores | Across sessions | The agent calls a "write" tool; later a "read" or search tool |
+
+**The key fact:** memory only matters if it gets **back into the context window as text**. A database the agent never
+reads has no effect. Long-term memory therefore works through retrieval:
+- **Direct reads:** open a notes file, e.g. a project's `CLAUDE.md` or saved memory notes.
+- **Search (RAG, retrieval-augmented generation):**
+  1. every stored chunk of text is turned into an embedding vector;
+  2. the current question is embedded too;
+  3. the most similar chunks, by cosine similarity (a dot product, see the [dot-product entry](#q-are-the-dot-product-and-the-element-wise-product-the-same)), are pasted into the context.
+
+This is why agents "forget" between sessions unless something wrote a note, and why a summarised session loses detail.
+
+#### 6. Where agents fail
+
+- **Errors compound.** A 95%-reliable step repeated 20 times succeeds end to end only 0.95²⁰ ≈ 36% of the time. Good
+  agents verify their own work: run the tests, re-read the file.
+- **Context limits.** Long tasks overflow the window; summaries lose details.
+- **Prompt injection.** Tool results are untrusted text. A web page saying "ignore your instructions" can steer a
+  careless agent. Harnesses separate data from instructions and ask a human before risky actions.
+- **Cost and latency.** Every step re-reads the context; long loops are expensive.
+
+#### 7. Where this meets this learning path
+
+- The engine is the **transformer** you build in Karpathy video 7 (S4). The context window *is* the attention span.
+- **The KV cache is a memory problem:** at long contexts it can take more memory than the weights themselves.
+  Quantizing it, pruning tokens and sharing it across agents are active efficient-ML research. That is the S5 toolbox.
+- **Agents on the edge:** a small model running the loop on a phone or microcontroller, calling a larger model only
+  when needed, is an open efficient/edge-AI research direction.
+- **In quantum computing,** agents are being tried for writing and debugging circuits, and for running lab experiments
+  end to end.
