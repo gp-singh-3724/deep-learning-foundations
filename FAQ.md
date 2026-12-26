@@ -3,7 +3,7 @@
 Questions I asked while learning deep learning, with the answers. Each one has a diagram, and most are backed by an
 experiment I ran (code in this repo). Grouped by topic, newest at the bottom of each topic.
 
-**Topics:** [Resources](#resources) · [Maths foundations](#maths-foundations) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation) · [Data and behaviour](#data-and-behaviour) · [Biology-inspired ideas](#biology-inspired-ideas) · [Transformers and LLMs](#transformers-and-llms)
+**Topics:** [Resources](#resources) · [Maths foundations](#maths-foundations) · [Neural network basics](#neural-network-basics) · [Learning and gradient descent](#learning-and-gradient-descent) · [Backpropagation](#backpropagation) · [Data and behaviour](#data-and-behaviour) · [Biology-inspired ideas](#biology-inspired-ideas) · [Transformers and LLMs](#transformers-and-llms) · [Writing ML code](#writing-ml-code)
 
 > Efficient / edge AI questions (pruning, accelerators, MACs, roofline, sensors) are in the sister repo
 > **[efficient-ml-learning](https://github.com/gp-singh-3724/efficient-ml-learning/blob/main/FAQ.md)**.
@@ -1399,3 +1399,92 @@ This is why agents "forget" between sessions unless something wrote a note, and 
 2. [How We Build Effective Agents, Barry Zhang (Anthropic)](https://www.youtube.com/watch?v=D7_ipDqhtwk), 15 min. When to use an agent vs a fixed workflow, from a team that builds them.
 3. [What's next for AI agentic workflows, Andrew Ng](https://www.youtube.com/watch?v=sal78ACtGTc), 14 min. The four patterns: reflection, tool use, planning, multi-agent.
 4. Background if needed: [Karpathy, Intro to Large Language Models](https://www.youtube.com/watch?v=zjkBMFhNj_g), 1 h. The model inside the loop, and the "LLM as an operating system" picture.
+
+
+## Writing ML code
+
+### Q: I'm moving from notebooks to .py files, one file per algorithm. How is decoupled, modular ML code generally designed in Python?
+*Asked 26 Dec 2026*
+
+```mermaid
+flowchart LR
+    D["data/<br/>load, split, scale<br/>→ arrays X, y"] --> E["experiments/<br/>(scripts: glue only)"]
+    M["models/<br/>one file per algorithm<br/>fit · predict"] --> E
+    L["losses.py · metrics.py<br/>pure functions"] --> M
+    L --> E
+    O["optim.py<br/>update rules"] --> M
+    E --> R["results/<br/>plots, numbers"]
+    T["tests/<br/>check each piece alone"] -.-> M
+    T -.-> L
+```
+
+**The one rule behind it:** each module does one job and knows as little as possible about the others. Arrows only
+point one way: the model never loads data, the loader never knows which model will use it, and only the experiment
+script wires them together. Then you can swap any piece (new dataset, new algorithm, new optimiser) without touching
+the rest.
+
+**A standard layout** (the "src layout" used by most Python projects):
+
+```
+ML_Learning/
+├── pyproject.toml          project name, dependencies; makes `mlfs` importable
+├── src/mlfs/               the package ("ML from scratch")
+│   ├── __init__.py
+│   ├── data.py             load_*(), train_test_split(), standardize()  → NumPy arrays only
+│   ├── losses.py           mse(), cross_entropy(), and their gradients
+│   ├── metrics.py          accuracy(), r2_score()
+│   ├── optim.py            gradient-descent update rules (batch, mini-batch, SGD)
+│   └── models/
+│       ├── __init__.py
+│       ├── base.py         the shared interface
+│       ├── linear_regression.py
+│       ├── logistic_regression.py
+│       └── knn.py, naive_bayes.py, svm.py, ...
+├── experiments/            short scripts: load → fit → evaluate → plot
+│   └── run_linear_regression.py
+├── tests/                  pytest: one test file per module
+│   └── test_linear_regression.py
+└── notebooks/              optional: explore, but import from mlfs instead of copying code
+```
+
+**The shared interface: copy scikit-learn's estimator API.** Every model is a class with the same three methods, so
+experiment code works with any of them:
+
+```python
+class Model:
+    def __init__(self, **hyperparameters): ...   # store settings only, no data, no training
+    def fit(self, X, y) -> "Model": ...          # learn; save learned values as attributes ending in _ (w_, b_)
+    def predict(self, X): ...                    # use the learned values
+```
+
+In `base.py` this is a small abstract base class (`abc.ABC` with `@abstractmethod`) or a `typing.Protocol`.
+Shared behaviour that every model needs, such as `score()`, can live there once.
+
+**Principles that make it decoupled:**
+
+| Principle | In practice |
+|---|---|
+| **Single responsibility** | One module, one job. `linear_regression.py` contains the model, nothing about files or plots. |
+| **Plain data at the boundaries** | Modules pass NumPy arrays, not file paths or DataFrames. A model doesn't care where `X` came from. |
+| **Pass things in, don't reach out** (dependency injection) | Give the model its loss or optimiser as an argument: `LinearRegression(optimizer=MiniBatchGD(lr=0.01, batch=32))`. Swapping optimiser = changing one argument. |
+| **Pure functions where possible** | `mse(y, y_hat)` returns a number and changes nothing. Easy to test, easy to reuse. |
+| **No side effects on import** | A module only defines things. Code that runs goes under `if __name__ == "__main__":` or in `experiments/`. |
+| **Absolute imports from the package** | `from mlfs.models.linear_regression import LinearRegression`. No `sys.path` hacks, no `import os, sys` to patch paths. |
+| **Config, not edits** | Learning rate, epochs and seed are arguments (or `argparse` flags), not numbers buried inside functions. |
+| **Reproducible** | One `seed` argument → `np.random.default_rng(seed)`, passed down. Never the global `np.random.seed`. |
+| **Type hints + docstrings** | Write the shapes: `X: (m, n)`, `y: (m,)`. Most ML bugs are shape bugs. |
+
+**How to run it:** install the package once in editable mode, `uv pip install -e .` inside the venv; then
+`python experiments/run_linear_regression.py` and `pytest` work from anywhere, and edits to `src/` take effect
+without reinstalling.
+
+**Test each algorithm against a reference:** fit your `LinearRegression` and scikit-learn's on the same data and
+check the weights agree (`np.allclose`). Same for gradients: compare your analytic gradient with a finite-difference
+estimate. That is how the practice checkers in this repo work.
+
+**Don't over-engineer:** start with `base.py`, one model, `data.py`, one experiment and one test. Add `losses.py` and
+`optim.py` when the second model needs the same code, not before. Duplication twice is fine; the third time, extract it.
+
+**Real projects to read for the pattern:** scikit-learn (estimator API, `fit`/`predict`), Karpathy's
+[micrograd](https://github.com/karpathy/micrograd) (small, clean package + tests), and PyTorch's `nn.Module`
+(`__init__` holds parameters, `forward` computes, optimisers are separate objects).
