@@ -1391,3 +1391,9 @@ This is why agents "forget" between sessions unless something wrote a note, and 
   when needed, is an open efficient/edge-AI research direction.
 - **In quantum computing,** agents are being tried for writing and debugging circuits, and for running lab experiments
   end to end.
+
+**Videos, in watching order:**
+1. [Stanford CME295, Lecture 6: AI Agents (Autumn 2026)](https://www.youtube.com/watch?v=nU2a2lm6vDE), 1 h 41 min. The in-depth one: a university lecture on how agents work.
+2. [How We Build Effective Agents, Barry Zhang (Anthropic)](https://www.youtube.com/watch?v=D7_ipDqhtwk), 15 min. When to use an agent vs a fixed workflow, from a team that builds them.
+3. [What's next for AI agentic workflows, Andrew Ng](https://www.youtube.com/watch?v=sal78ACtGTc), 14 min. The four patterns: reflection, tool use, planning, multi-agent.
+4. Background if needed: [Karpathy, Intro to Large Language Models](https://www.youtube.com/watch?v=zjkBMFhNj_g), 1 h. The model inside the loop, and the "LLM as an operating system" picture.
