@@ -1488,3 +1488,37 @@ estimate. That is how the practice checkers in this repo work.
 **Real projects to read for the pattern:** scikit-learn (estimator API, `fit`/`predict`), Karpathy's
 [micrograd](https://github.com/karpathy/micrograd) (small, clean package + tests), and PyTorch's `nn.Module`
 (`__init__` holds parameters, `forward` computes, optimisers are separate objects).
+
+### Q: How do I make or import the data for `data.py`?
+*Asked 26 Dec 2026*
+
+```mermaid
+flowchart LR
+    S1["make_*()<br/>synthetic, known truth"] --> XY["X: (m, n)<br/>y: (m,)"]
+    S2["load_*()<br/>scikit-learn built-in"] --> XY
+    S3["load_csv(path)<br/>your own file"] --> XY
+    S4["fetch_*()<br/>download once, cache"] --> XY
+    XY --> SP["train_test_split()"] --> SC["Standardizer.fit(train)<br/>.transform(train, test)"] --> M["model.fit / predict"]
+```
+
+**Four sources, one output.** Whatever the source, every loader in `data.py` returns the same thing: `X` as a
+float array of shape `(m, n)` and `y` of shape `(m,)`. Nothing else in the project needs to know where the data came from.
+
+| Source | When | How |
+|---|---|---|
+| **Synthetic** (`make_linear(m, n, noise, seed)`) | First, for every algorithm | Pick true weights `w`, draw `X` with `rng.normal`, set `y = X @ w + b + noise`. You *know* the answer, so you can check your model recovers `w`. |
+| **scikit-learn built-ins** | Small real datasets | `sklearn.datasets.load_diabetes()` (regression, 442×10), `load_breast_cancer()` (classification, 569×30), `load_iris()`, `fetch_california_housing()` (20,640×8, downloads once). Use `return_X_y=True`. |
+| **CSV files** | Kaggle / UCI / your own | `np.loadtxt(path, delimiter=",", skiprows=1)` for all-numeric files; `pandas.read_csv` when there are text columns or missing values, then `.to_numpy()`. |
+| **Download and cache** | Bigger datasets, e.g. MNIST | Download to a `data/` folder on first use, load from disk afterwards. Keep `data/` out of git (`.gitignore`). |
+
+**What else belongs in `data.py`:**
+- `train_test_split(X, y, test_size, seed)`: shuffle with a seeded generator, then slice.
+- **A scaler that learns from training data only:** compute mean and std on the *training* split, then apply those same
+  numbers to the test split. Computing them on all the data leaks test information into training.
+- Optionally `add_bias_column(X)` if your linear models use the column-of-ones trick.
+
+**Rules:** loaders don't plot, don't train, don't print; they take a `seed` where randomness is involved; and the
+data files themselves never go into the repo, only the code that gets them.
+
+**Order to work in:** synthetic data first (bugs are visible because you know the true weights), then `load_diabetes`,
+then California housing for something bigger.
