@@ -1393,6 +1393,8 @@ This is why agents "forget" between sessions unless something wrote a note, and 
   end to end.
 
 **Videos, in watching order:**
+0. [LLM Agents: History & Overview, Shunyu Yao (Berkeley CS294-196, Fall 2024)](https://www.youtube.com/watch?v=RM6ZArd2nVc), 1 h 9 min. By the author of ReAct, the loop in section 2: the research view of what an agent is and why it works.
+   Follow-up on memory and planning: [Reasoning, Memory & Planning of Language Agents, Yu Su (Berkeley, Spring 2025)](https://www.youtube.com/watch?v=zvI4UN2_i-w), 1 h 33 min.
 1. [Stanford CME295, Lecture 6: AI Agents (Autumn 2026)](https://www.youtube.com/watch?v=nU2a2lm6vDE), 1 h 41 min. The in-depth one: a university lecture on how agents work.
 2. [How We Build Effective Agents, Barry Zhang (Anthropic)](https://www.youtube.com/watch?v=D7_ipDqhtwk), 15 min. When to use an agent vs a fixed workflow, from a team that builds them.
 3. [What's next for AI agentic workflows, Andrew Ng](https://www.youtube.com/watch?v=sal78ACtGTc), 14 min. The four patterns: reflection, tool use, planning, multi-agent.
