@@ -1392,13 +1392,27 @@ This is why agents "forget" between sessions unless something wrote a note, and 
 - **In quantum computing,** agents are being tried for writing and debugging circuits, and for running lab experiments
   end to end.
 
-**Videos, in watching order:**
-0. [LLM Agents: History & Overview, Shunyu Yao (Berkeley CS294-196, Fall 2024)](https://www.youtube.com/watch?v=RM6ZArd2nVc), 1 h 9 min. By the author of ReAct, the loop in section 2: the research view of what an agent is and why it works.
-   Follow-up on memory and planning: [Reasoning, Memory & Planning of Language Agents, Yu Su (Berkeley, Spring 2025)](https://www.youtube.com/watch?v=zvI4UN2_i-w), 1 h 33 min.
-1. [Stanford CME295, Lecture 6: AI Agents (Autumn 2026)](https://www.youtube.com/watch?v=nU2a2lm6vDE), 1 h 41 min. The in-depth one: a university lecture on how agents work.
-2. [How We Build Effective Agents, Barry Zhang (Anthropic)](https://www.youtube.com/watch?v=D7_ipDqhtwk), 15 min. When to use an agent vs a fixed workflow, from a team that builds them.
-3. [What's next for AI agentic workflows, Andrew Ng](https://www.youtube.com/watch?v=sal78ACtGTc), 14 min. The four patterns: reflection, tool use, planning, multi-agent.
-4. Background if needed: [Karpathy, Intro to Large Language Models](https://www.youtube.com/watch?v=zjkBMFhNj_g), 1 h. The model inside the loop, and the "LLM as an operating system" picture.
+**Videos, in watching order** (a structured course first, then hands-on builds):
+
+*Understand it: Stanford CS329Z, "LLMs for Agent Builders" (Stanford Online)*
+1. [Lecture 1: What are AI agents?](https://www.youtube.com/watch?v=DGI4vucR71w), 1 h 10
+2. [Lecture 2: Context engineering](https://www.youtube.com/watch?v=Vr1NzH8bT44), 1 h 18
+3. [Lecture 4: Tools, function calling and MCP](https://www.youtube.com/watch?v=s0S38lz6O7M), 1 h 19
+4. [Lecture 6: Design patterns, ReAct and CodeAct](https://www.youtube.com/watch?v=JC_pLC5EX_w), 1 h 17
+5. [Lecture 7: Memory, MemGPT and memory types](https://www.youtube.com/watch?v=qh5tP6PBZ6U), 1 h 19
+6. [Lecture 3: RAG, from BM25 to agentic RAG](https://www.youtube.com/watch?v=psLc-46GqY0), 1 h 17
+7. [Lecture 12: Evaluating agents](https://www.youtube.com/watch?v=_iVIugwpiUI), 1 h 21
+
+*The research view:* [Shunyu Yao, LLM Agents: History & Overview (Berkeley)](https://www.youtube.com/watch?v=RM6ZArd2nVc), 1 h 9, by the author of ReAct.
+
+*Build it:*
+- [Create a ReAct agent from scratch in Python, Alejandro AO](https://www.youtube.com/watch?v=hKVhRA9kfeM), 57 min. No framework: the loop by hand.
+- [Building agents with MCP, full workshop, Mahesh Murag (Anthropic)](https://www.youtube.com/watch?v=kQmXtrmQ5Zg), 1 h 44
+- [Claude Agent SDK, full workshop, Thariq Shihipar (Anthropic)](https://www.youtube.com/watch?v=TqC1qOfiVcQ), 1 h 52
+
+*Short overviews:* [How We Build Effective Agents, Barry Zhang](https://www.youtube.com/watch?v=D7_ipDqhtwk) (15 min) ·
+[Agentic workflows, Andrew Ng](https://www.youtube.com/watch?v=sal78ACtGTc) (14 min) ·
+[Stanford CME295 Lecture 6: AI Agents](https://www.youtube.com/watch?v=nU2a2lm6vDE) (1 h 41, alternative to CS329Z lecture 1)
 
 
 ## Writing ML code
