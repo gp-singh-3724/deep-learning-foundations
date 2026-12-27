@@ -1569,3 +1569,39 @@ step so small it's obvious, and to give every step its own check, so you always 
 - **Ugly first, clean later.** A loop over examples before the vectorised version is fine; refactor into modules once it works.
 - **Each function ≤ 5 lines.** If it's longer, it's two functions.
 - **Stuck for 10 minutes?** Go back to the paper, not to someone else's code. The answer is in the equations.
+
+### Q: How and why do I set a random seed? How do I make a NumPy array of 10 random values?
+*Asked 27 Dec 2026*
+
+```mermaid
+flowchart LR
+    S["seed = 42"] --> G["rng = np.random.default_rng(42)"]
+    G --> A["rng.random(10)"]
+    G --> B["rng.normal(0, 1, 10)"]
+    G --> C["rng.integers(0, 100, 10)"]
+    A --> R["Same seed → same numbers every run"]
+```
+
+**What a seed is:** computers make "random" numbers with a deterministic formula (a pseudo-random generator). The
+seed is its starting point. Same seed → exactly the same sequence every run; no seed → a different sequence each run.
+
+**Why set it:** reproducibility. With a fixed seed, a bug shows up the same way every time, a result can be re-run and
+checked, and when comparing two learning rates the only difference is the learning rate, not the luck of the data or
+initial weights. For a final result, run several seeds (e.g. 0–4) and report the mean and spread, so you don't
+report one lucky seed.
+
+**How (modern NumPy):** create one generator and pass it to whatever needs randomness.
+
+```python
+import numpy as np
+rng = np.random.default_rng(42)     # seed once
+
+rng.random(10)            # 10 floats, uniform in [0, 1)
+rng.normal(0, 1, 10)      # 10 floats, Gaussian, mean 0, std 1
+rng.uniform(-1, 1, 10)    # 10 floats, uniform in [-1, 1)
+rng.integers(0, 100, 10)  # 10 integers in 0..99
+rng.normal(size=(3, 4))   # any shape: a 3×4 matrix
+```
+
+Avoid the old global style `np.random.seed(42)` + `np.random.rand(10)`: one hidden global state is shared by every
+part of the program, so adding a call anywhere changes the numbers everywhere else.
