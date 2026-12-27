@@ -1710,3 +1710,38 @@ classDiagram
 - The model gets only `X, y`, never the generator object, so `true_theta` stays hidden.
 
 Same convention as the model classes: settings in `__init__`, work in methods, learned values end in `_` (`theta_`).
+
+### Q: Why add noise to synthetic regression data?
+*Asked 27 Dec 2026* · CS229 Lecture 3 (probabilistic interpretation)
+
+```mermaid
+flowchart LR
+    X["features x"] --> R["true rule θᵀx"]
+    R --> P(("+"))
+    E["noise ε ~ N(0, σ²)<br/>measurement error,<br/>missing features"] --> P
+    P --> Y["observed y"]
+```
+
+**Real data never follows the rule exactly.** A house's price isn't exactly θᵀx: measurement error, features you
+didn't record and plain chance push it up or down. The standard model (Ng, CS229 Lecture 3) is
+
+```
+y = θᵀx + ε,    ε ~ Normal(0, σ²)
+```
+
+and least squares is exactly what maximum likelihood gives under that assumption.
+
+**Without noise, the data is unrealistically easy.** Measured with the normal equation (true θ = [3.753, 0.178, −9.739, 3.239], σ = 1):
+
+| Data | Learned θ | Training cost |
+|---|---|---|
+| 10 points, no noise | [3.753, 0.178, −9.739, 3.239], exact | 0.000 |
+| 10 points, noise | [2.832, 0.183, −9.725, 3.220] | 0.211 |
+| 100 points, noise | [4.051, 0.177, −9.739, 3.238] | 0.444 |
+| 10,000 points, noise | [3.781, 0.178, −9.739, 3.238] | 0.493 → σ²/2 = 0.5 |
+
+What noise makes visible:
+- **The cost can't reach 0.** It settles near σ²/2, a built-in check that training worked.
+- **More data → closer to the true θ.** With no noise, 10 points already give the exact answer and there's nothing to learn about data size.
+- **Overfitting and the train/test gap** only exist when there is noise to overfit. With few points the training cost is
+  *below* σ²/2 (0.211): the model has fitted some of the noise.
