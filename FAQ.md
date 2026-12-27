@@ -1605,3 +1605,31 @@ rng.normal(size=(3, 4))   # any shape: a 3×4 matrix
 
 Avoid the old global style `np.random.seed(42)` + `np.random.rand(10)`: one hidden global state is shared by every
 part of the program, so adding a call anywhere changes the numbers everywhere else.
+
+### Q: In real data we don't know θ; we learn it from the data. So why make synthetic data from a chosen w_true?
+*Asked 27 Dec 2026*
+
+```mermaid
+flowchart LR
+    subgraph Nature["'Nature' (you, for synthetic data)"]
+        W["hidden rule<br/>y = X·w_true + b + noise"]
+    end
+    W --> D["data (X, y)"]
+    D --> M["model sees ONLY X, y<br/>learns θ"]
+    M -.->|"compare (only possible<br/>with synthetic data)"| W
+```
+
+**Right: the model never knows θ.** It only ever sees `X` and `y`. But learning only works if a relation between `X`
+and `y` exists. In real data, nature made `y` from `X` by some hidden rule (house price from size and location); the
+model's job is to find it.
+
+If `y` is drawn at random, independent of `X`, there is no rule to find. The code will still output *some* θ, but it is
+fitted noise, and test predictions are no better than guessing the mean. Worse, you can't tell a bug from "there was
+nothing to learn".
+
+**Synthetic data = you play nature.** You pick `w_true`, generate `y` from it, then **hide it** from the model. The
+model learns θ from `(X, y)` exactly as it would on real data. The only difference: afterwards *you* can compare θ with
+`w_true`. If they match, your code is correct. That's a test harness, not cheating.
+
+**Then real data:** once it passes, switch to e.g. `load_diabetes`, where the rule exists but nobody knows it, and
+judge the model only by test error.
