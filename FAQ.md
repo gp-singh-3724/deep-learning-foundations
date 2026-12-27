@@ -1673,3 +1673,40 @@ from it does not error: broadcasting stretches both into a **(10, 10)** matrix, 
 **Rule:** pick one convention and keep it everywhere. With NumPy, 1-D is simplest: `y` (m,), `theta` (n+1,), and
 `X @ theta` (m,). If you prefer column vectors, make *both* `y` and `theta` (·, 1). Print shapes after every step,
 or add `assert y.shape == (m,)`.
+
+### Q: Should dataset creation be a class? How is that structured?
+*Asked 27 Dec 2026*
+
+```mermaid
+classDiagram
+    class SyntheticRegression {
+        +n_features
+        +noise
+        -rng
+        +true_theta
+        +__init__(n_features, noise, seed)
+        +sample(m) X, y
+        -_features(m) X
+    }
+    class LinearRegression {
+        +theta_
+        +fit(X, y)
+        +predict(X)
+    }
+    SyntheticRegression ..> LinearRegression : X, y only
+```
+
+**Use a class when something must be remembered between calls; use a function when it's one-shot.**
+- `make_dataset(m, n, seed)` is one call → data. A function is the simpler, standard choice (scikit-learn's
+  `make_regression` is a function).
+- A class earns its place when there is **state to keep**: here, the hidden rule. If the generator object holds
+  `true_theta` and its `rng`, every later `sample(m)` call draws more points **from the same rule**: train today,
+  more test data tomorrow, or 10 → 100 → 1000 points to watch θ converge.
+
+**Structure:**
+- `__init__` stores settings and creates the state (rng, `true_theta`) once. No data is made here.
+- Public methods do the work (`sample(m)` → `X, y`).
+- Helpers start with `_` (`_features`): internal, not part of the interface.
+- The model gets only `X, y`, never the generator object, so `true_theta` stays hidden.
+
+Same convention as the model classes: settings in `__init__`, work in methods, learned values end in `_` (`theta_`).
