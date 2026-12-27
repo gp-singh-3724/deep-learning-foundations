@@ -1633,3 +1633,24 @@ model learns θ from `(X, y)` exactly as it would on real data. The only differe
 
 **Then real data:** once it passes, switch to e.g. `load_diabetes`, where the rule exists but nobody knows it, and
 judge the model only by test error.
+
+### Q: With 3 features, are there 3 θ's?
+*Asked 27 Dec 2026*
+
+```mermaid
+flowchart LR
+    one["1 (always)"] -->|θ₀| S((Σ)) --> y["ŷ"]
+    x1["x₁"] -->|θ₁| S
+    x2["x₂"] -->|θ₂| S
+    x3["x₃"] -->|θ₃| S
+```
+
+**Four:** one per feature plus the intercept (bias) θ₀: ŷ = θ₀ + θ₁x₁ + θ₂x₂ + θ₃x₃. Without θ₀ the fitted plane is
+forced through the origin (ŷ = 0 when all x are 0), which is almost never true.
+
+Two equivalent ways to code it:
+- **Column of ones (Ng's way):** add a column of 1s as the first column of `X`, so `X` is (m, 4) and `θ` is (4,);
+  then ŷ = `X @ theta`, and θ₀ is learned like any other weight.
+- **Separate bias:** keep `X` as (m, 3), `w` as (3,) and a scalar `b`; ŷ = `X @ w + b` (scikit-learn's `coef_` and `intercept_`).
+
+In general: n features → n + 1 parameters.
