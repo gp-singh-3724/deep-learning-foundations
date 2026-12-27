@@ -1654,3 +1654,22 @@ Two equivalent ways to code it:
 - **Separate bias:** keep `X` as (m, 3), `w` as (3,) and a scalar `b`; ŷ = `X @ w + b` (scikit-learn's `coef_` and `intercept_`).
 
 In general: n features → n + 1 parameters.
+
+### Q: Why is `y.shape` `(10,)` and not `(10, 1)`?
+*Asked 27 Dec 2026*
+
+```mermaid
+flowchart LR
+    A["(10,)<br/>1-D: a plain list of 10 numbers<br/>no rows, no columns"] -->|"y.reshape(-1, 1)"| B["(10, 1)<br/>2-D: a matrix with 10 rows, 1 column<br/>(Ng's column vector)"]
+    B -->|"y.ravel()"| A
+```
+
+NumPy has true 1-D arrays. `(10,)` is a vector with one axis: 10 numbers, neither a row nor a column. `(10, 1)` is
+a 2-D matrix that happens to have one column, which is how the maths (and Ng) writes vectors.
+
+**The trap is mixing the two.** `X @ theta` with `X` (10, 3) and `theta` (3,) gives (10,). Subtracting a (10, 1) `y`
+from it does not error: broadcasting stretches both into a **(10, 10)** matrix, and the cost comes out silently wrong.
+
+**Rule:** pick one convention and keep it everywhere. With NumPy, 1-D is simplest: `y` (m,), `theta` (n+1,), and
+`X @ theta` (m,). If you prefer column vectors, make *both* `y` and `theta` (·, 1). Print shapes after every step,
+or add `assert y.shape == (m,)`.
