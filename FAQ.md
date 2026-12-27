@@ -1536,3 +1536,36 @@ data files themselves never go into the repo, only the code that gets them.
 
 **Order to work in:** synthetic data first (bugs are visible because you know the true weights), then `load_diabetes`,
 then California housing for something bigger.
+
+### Q: I understand the lecture, but I freeze when I start coding the algorithm. How do I start?
+*Asked 27 Dec 2026* · CS229 Lecture 2
+
+```mermaid
+flowchart LR
+    P["0. Maths on paper<br/>4 equations, shapes"] --> D["1. Data<br/>synthetic, known θ"]
+    D --> H["2. predict()"] --> J["3. cost()"] --> G["4. gradient()"] --> L["5. loop"] --> C["6. compare<br/>normal equation"]
+    H -.check.-> H
+    J -.check.-> J
+    G -.check.-> G
+```
+
+**Why the freeze happens:** "write linear regression" is too big to be a first step. The fix is to make the first
+step so small it's obvious, and to give every step its own check, so you always know whether you're on track.
+
+**The ladder** (write each piece yourself; run after every 2–3 lines):
+
+| Step | Write | Check before moving on |
+|---|---|---|
+| 0 | On paper: h = Xθ, J = (1/2m)·Σ(h − y)², ∇J = (1/m)·Xᵀ(Xθ − y), θ ← θ − α∇J. Write the shape next to every symbol. | Shapes agree: X (m, n+1), θ (n+1,), y (m,) |
+| 1 | Synthetic data: y = 4 + 3x + noise, plus a column of ones in X | Print shapes; scatter plot looks like a noisy line |
+| 2 | `predict(X, theta)` | θ = [4, 3] gives predictions close to y |
+| 3 | `cost(X, y, theta)` | Cost at [4, 3] ≈ noise² / 2; cost at [0, 0] is much bigger |
+| 4 | `gradient(X, y, theta)` | Matches a finite-difference estimate (J(θ+ε) − J(θ−ε)) / 2ε |
+| 5 | The loop | Cost goes down every iteration; plot it |
+| 6 | Normal equation θ = (XᵀX)⁻¹Xᵀy (use `np.linalg.solve`) | Gradient-descent θ ≈ normal-equation θ ≈ [4, 3] |
+
+**Habits that break the freeze:**
+- **Comments first.** Write the steps as `# 1. make data`, `# 2. predict` … and fill them in one at a time.
+- **Ugly first, clean later.** A loop over examples before the vectorised version is fine; refactor into modules once it works.
+- **Each function ≤ 5 lines.** If it's longer, it's two functions.
+- **Stuck for 10 minutes?** Go back to the paper, not to someone else's code. The answer is in the equations.
