@@ -1745,3 +1745,40 @@ What noise makes visible:
 - **More data → closer to the true θ.** With no noise, 10 points already give the exact answer and there's nothing to learn about data size.
 - **Overfitting and the train/test gap** only exist when there is noise to overfit. With few points the training cost is
   *below* σ²/2 (0.211): the model has fitted some of the noise.
+
+### Q: What is the correct format for comments and docstrings in Python?
+*Asked 28 Dec 2026*
+
+```mermaid
+flowchart TD
+    A["Why / how is this line done?"] --> C["# comment<br/>(for readers of the code)"]
+    B["What does this module / class / function do,<br/>what goes in and what comes out?"] --> D["&quot;&quot;&quot;docstring&quot;&quot;&quot;<br/>(shown by help() and VS Code hover)"]
+```
+
+| Kind | Syntax | Use for |
+|---|---|---|
+| Block comment | `# text` on its own line, indented like the code below it | Explaining the next few lines: *why*, not *what* |
+| Inline comment | `x = X.T  # (m, n)`: two spaces, `#`, one space | Shapes and short notes |
+| TODO | `# TODO: ...` | Work left to do; VS Code can list them |
+| Docstring | `"""..."""` as the **first line inside** a module, class or function | What it does, its arguments and its return value |
+
+A docstring is a real string Python stores (`help(DataGenerator)`, VS Code hover). A `#` comment is ignored by Python.
+Multi-line docstrings follow the NumPy style used across scientific Python:
+
+```python
+def gen_sample(self, e_count):
+    """Draw new examples from the hidden rule.
+
+    Parameters
+    ----------
+    e_count : int
+        Number of examples.
+
+    Returns
+    -------
+    X : ndarray, shape (e_count, f_count)
+    Y : ndarray, shape (e_count,)
+    """
+```
+
+Note: `f"..."` (with the `f`) is needed for `{...}` inside a string to be filled in; `print("{x}")` prints the braces literally.
