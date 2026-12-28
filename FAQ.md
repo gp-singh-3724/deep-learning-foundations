@@ -1782,3 +1782,45 @@ def gen_sample(self, e_count):
 ```
 
 Note: `f"..."` (with the `f`) is needed for `{...}` inside a string to be filled in; `print("{x}")` prints the braces literally.
+
+### Q: Gradient descent will be reused by other algorithms. Should it be its own class?
+*Asked 28 Dec 2026*
+
+```mermaid
+flowchart LR
+    subgraph Models["Models: know the maths of ONE algorithm"]
+        LR["LinearRegression<br/>cost(), gradient()"]
+        LG["LogisticRegression<br/>cost(), gradient()"]
+    end
+    subgraph Opt["Optimizer: knows only how to step downhill"]
+        GD["GradientDescent(lr, epochs)<br/>minimize(grad_fn, theta0)"]
+    end
+    LR -->|"gradient function"| GD
+    LG -->|"gradient function"| GD
+    GD -->|"best theta"| LR
+    GD -->|"best theta"| LG
+```
+
+**Yes.** Gradient descent doesn't care which model it's minimising. It only needs "give me the gradient at θ"
+and repeats θ ← θ − α·∇J(θ). The model knows its own cost and gradient; the optimiser knows how to step. That split
+is how PyTorch (`torch.optim.SGD`) and SciPy (`scipy.optimize.minimize`) are built.
+
+**Interface (one common design: the optimiser owns the loop):**
+
+```python
+class GradientDescent:
+    def __init__(self, lr, epochs): ...
+    def minimize(self, grad_fn, theta0, cost_fn=None):
+        """Repeat theta = theta - lr * grad_fn(theta). Return the final theta (and cost history)."""
+
+class LinearRegression:
+    def __init__(self, optimizer): ...
+    def cost(self, theta, X, Y): ...
+    def gradient(self, theta, X, Y): ...
+    def fit(self, X, Y):
+        # hand the optimiser a function of theta only
+        self.theta_ = self.optimizer.minimize(lambda t: self.gradient(t, X, Y), theta0=...)
+```
+
+**What it buys:** logistic regression later writes only `cost` and `gradient`, and reuses the same optimiser; and
+batch, mini-batch and stochastic GD become variations of the optimiser, with no change to any model.
