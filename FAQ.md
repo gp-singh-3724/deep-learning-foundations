@@ -1824,3 +1824,41 @@ class LinearRegression:
 
 **What it buys:** logistic regression later writes only `cost` and `gradient`, and reuses the same optimiser; and
 batch, mini-batch and stochastic GD become variations of the optimiser, with no change to any model.
+
+### Q: Is `grad_fn` different for each algorithm? And is θ the only thing we minimise over?
+*Asked 30 Dec 2026*
+
+```mermaid
+flowchart LR
+    D["Data X, Y<br/>(fixed constants)"] --> J
+    H["Hyperparameters<br/>lr, epochs, λ<br/>(chosen by you / validation)"] -.-> GD
+    P["Parameters θ<br/>(the only variables)"] --> J["Cost J(θ)<br/>model-specific"]
+    J --> G["grad_fn(θ) = ∇J(θ)<br/>model-specific"]
+    G --> GD["GradientDescent<br/>θ ← θ − lr·∇J(θ)<br/>same for every model"]
+    GD -->|"new θ"| P
+```
+
+**1. Yes, `grad_fn` changes per algorithm; the optimiser doesn't.** Each model has its own cost J(θ), so its own gradient.
+With X_b the data plus the ones column:
+
+| Model | Hypothesis | Gradient ∇J(θ) |
+|---|---|---|
+| Linear regression | X_bθ | X_bᵀ(X_bθ − y) / m |
+| Logistic regression | σ(X_bθ) | X_bᵀ(σ(X_bθ) − y) / m |
+| Ridge (L2) regression | X_bθ | X_bᵀ(X_bθ − y) / m + (λ/m)·θ (bias term not penalised) |
+| Softmax regression | softmax(X_bΘ), Θ is (n+1, k) | X_bᵀ(P − Y_onehot) / m |
+| Neural network | layers of W, b | computed by backpropagation |
+
+Linear and logistic share the same shape, (prediction − y) pushed back through X, because both come from
+maximum likelihood with an exponential-family model (CS229 lecture 4, GLMs). `GradientDescent.minimize` never changes:
+it asks for a gradient and takes a step.
+
+**2. Yes, during training we minimise over the parameters only.** X and Y are measured data; they're constants
+inside J. "θ" is just the name for *every learnable number*:
+- For a neural net, θ is many arrays (W1, b1, W2, b2, …). Either flatten them into one vector, or let the optimiser take a
+  list of arrays. PyTorch does the latter: `SGD(model.parameters(), lr=...)`.
+- **Hyperparameters** (lr, epochs, λ, polynomial degree, number of layers) are *not* learned by gradient descent.
+  You choose them by trying values on a validation set.
+- Not every algorithm uses gradient descent at all. The normal equation solves θ = (XᵀX)⁻¹Xᵀy in one shot; k-means alternates assignments and means; trees split greedily; kNN has no θ.
+- The optimiser itself would happily minimise over anything you hand it. Minimise over the *input* x with θ frozen and you
+  get adversarial examples and feature visualisation. That's the same loop with a different variable.
